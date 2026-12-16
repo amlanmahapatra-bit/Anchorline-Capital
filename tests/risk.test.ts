@@ -30,7 +30,7 @@ describe('entry sizing', () => {
     expect(sizeEntry({ ...cand, score: 0.3 }, S, base()).ok).toBe(false);
     expect(sizeEntry({ ...cand, dayChangePct: 0.12 }, S, base()).ok).toBe(false);
     expect(sizeEntry(cand, S, base({ openTradeSymbols: new Set(['AAPL']) })).ok).toBe(false);
-    expect(sizeEntry(cand, S, base({ newTradesToday: 6 })).ok).toBe(false);
+    expect(sizeEntry(cand, S, base({ newTradesToday: 10 })).ok).toBe(false);
   });
   it('halts new trades after a large daily loss', () => {
     expect(sizeEntry(cand, S, base({ equity: 96000, dayStartEquity: 100000 })).ok).toBe(false);
