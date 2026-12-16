@@ -16,7 +16,7 @@ export default async function Anand({ searchParams }: { searchParams: Promise<{ 
   const worst = [...o.closed].sort((a, b) => (a.return_pct ?? 0) - (b.return_pct ?? 0))[0];
   const invested = Math.max(eq - cash, 0);
   return (
-    <Shell active="portfolio">
+    <Shell view="anand" active="portfolio">
       <h1 className="sr">Portfolio summary</h1>
       <div className="dash">
         <div className="dl">

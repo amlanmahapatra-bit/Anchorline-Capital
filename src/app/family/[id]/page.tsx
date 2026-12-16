@@ -20,7 +20,7 @@ export default async function Family({ params, searchParams }: { params: Promise
   const series = w.pts, wb = w.base;
   const bars = o.closed.slice(0, 5).reverse().map((t) => ({ label: t.symbol as string, value: (t.pnl ?? 0) * fam.share }));
   return (
-    <Shell active="family">
+    <Shell view="family" active="family">
       <h1 className="sr">{fam.name}</h1>
       <div className="dash">
         <div className="dl">

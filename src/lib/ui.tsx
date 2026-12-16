@@ -61,7 +61,16 @@ const SECTIONS: { label?: string; items: Item[] }[] = [
 ];
 
 /** Page frame in the Nexus-style dark layout. Server component: `active` is passed by each page. */
-export function Shell({ active, heartbeat, karthik, children }: { active: string; heartbeat?: string; karthik?: boolean; children: ReactNode }) {
+const WHO: Record<string, { img: string; name: string; role: string }> = {
+  karthik: { img: '/avatars/karthik.svg', name: 'Karthik', role: 'Investment Head' },
+  families: { img: '/avatars/poc.svg', name: 'Family POC', role: 'All 14 families' },
+  family: { img: '/avatars/poc.svg', name: 'Family POC', role: 'Single family' },
+  anand: { img: '/avatars/anand.svg', name: 'Mr Anand', role: 'Owner' },
+  home: { img: '/logo.svg', name: 'Anchorline Capital', role: 'Family Office' },
+};
+
+export function Shell({ active, heartbeat, karthik, view, children }: { active: string; heartbeat?: string; karthik?: boolean; view?: 'karthik' | 'families' | 'family' | 'anand'; children: ReactNode }) {
+  const who = WHO[view ?? (karthik ? 'karthik' : 'home')];
   return (
     <div className="app">
       <aside className="side">
@@ -102,8 +111,8 @@ export function Shell({ active, heartbeat, karthik, children }: { active: string
             <details className="who">
               <summary className="user">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.svg" alt="Anchorline Capital" className="avatar" />
-                <div><b>Anchorline Capital</b><small>Family Office</small></div>
+                <img src={who.img} alt={who.name} className="avatar" />
+                <div><b>{who.name}</b><small>{who.role}</small></div>
                 <span className="chev">⌄</span>
               </summary>
               <div className="menu">

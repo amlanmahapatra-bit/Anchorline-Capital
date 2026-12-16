@@ -10,7 +10,7 @@ export default async function Families() {
   const [o, activity] = await Promise.all([overview(), activityByDay()]);
   const eq = o.latest?.equity ?? START_CAPITAL;
   return (
-    <Shell active="families">
+    <Shell view="families" active="families">
       <h1 className="sr">All client families</h1>
       <div className="dash">
         <div className="dl">
