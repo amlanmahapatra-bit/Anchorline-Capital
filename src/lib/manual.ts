@@ -1,4 +1,3 @@
-import { timingSafeEqual } from 'node:crypto';
 import { q } from './db';
 import * as alp from './alpaca';
 import { getSettings } from './settings';
@@ -13,21 +12,10 @@ import { etDate } from './time';
  */
 export const MANUAL_FUNDS = ['SPY', 'QQQ', 'DIA', 'IWM', 'VTI', 'VOO', 'XLK', 'XLF', 'XLV', 'GLD', 'TLT', 'INDA'];
 
-export interface ManualInput { symbol: string; notional: number; thesis: string; newsTitle: string; newsUrl: string; pin: string }
+export interface ManualInput { symbol: string; notional: number; thesis: string; newsTitle: string; newsUrl: string }
 export type ManualResult = { ok: true; message: string } | { ok: false; error: string };
 
-export function pinOk(given: string): boolean | 'unset' {
-  const want = process.env.TRADE_PIN;
-  if (!want) return 'unset';
-  const a = Buffer.from(given), b = Buffer.from(want);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 export async function placeManualTrade(i: ManualInput): Promise<ManualResult> {
-  const ok = pinOk(i.pin);
-  if (ok === 'unset') return { ok: false, error: 'Trading is locked: the TRADE_PIN setting has not been added to the deployment.' };
-  if (!ok) return { ok: false, error: 'Wrong PIN.' };
-
   const symbol = i.symbol.trim().toUpperCase();
   if (!MANUAL_FUNDS.includes(symbol)) return { ok: false, error: `${symbol} is not on the fund list.` };
   if (!Number.isFinite(i.notional) || i.notional < 50) return { ok: false, error: 'The amount must be at least $50.' };

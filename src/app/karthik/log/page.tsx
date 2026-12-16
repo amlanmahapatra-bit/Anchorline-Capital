@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export default async function KarthikLog() {
   const [o, costs, decisions, emails, changes, reports, sources] = await Promise.all([overview(), costsByDay(), recentDecisions(), recentEmails(), settingsLog(), reportsSent(), sourceTable()]);
   return (
-    <Shell active="trades">
+    <Shell karthik active="trades">
       <h1>Trade log and records</h1>
       <p className="sub">Every trade with its reason, plus costs, decisions, emails, rules, sources and reports.</p>
       <h2 id="trades" className="sec">Trades and reasons</h2>

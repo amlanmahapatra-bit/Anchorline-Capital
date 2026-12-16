@@ -61,7 +61,7 @@ const SECTIONS: { label?: string; items: Item[] }[] = [
 ];
 
 /** Page frame in the Nexus-style dark layout. Server component: `active` is passed by each page. */
-export function Shell({ active, heartbeat, children }: { active: string; heartbeat?: string; children: ReactNode }) {
+export function Shell({ active, heartbeat, karthik, children }: { active: string; heartbeat?: string; karthik?: boolean; children: ReactNode }) {
   return (
     <div className="app">
       <aside className="side">
@@ -79,7 +79,7 @@ export function Shell({ active, heartbeat, children }: { active: string; heartbe
                   <div className="sub-nav">{n.children.map((c) => <Link key={c.label} href={c.href}>{c.label}</Link>)}</div>
                 </details>
               ) : (
-                <Link key={n.key} href={n.href} className={n.key === active ? 'on' : ''}><I n={n.icon} />{n.label}</Link>
+                <Link key={n.key} href={karthik && n.key === 'funds' ? '/karthik/funds' : n.href} className={n.key === active ? 'on' : ''}><I n={n.icon} />{n.label}</Link>
               ))}
             </nav>
           </div>

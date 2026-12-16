@@ -9,12 +9,11 @@ export const dynamic = 'force-dynamic';
 export default async function Trade({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string; symbol?: string }> }) {
   const sp = await searchParams;
   const [o, funds, news] = await Promise.all([overview(), getFunds(), getMarketNews(10, false)]);
-  const locked = !process.env.TRADE_PIN;
   const cash = o.latest?.cash ?? 0, eq = o.latest?.equity ?? 0;
   const manual = o.trades.filter((t) => t.event_type === 'manual');
   const sym = MANUAL_FUNDS.includes(String(sp.symbol).toUpperCase()) ? String(sp.symbol).toUpperCase() : 'SPY';
   return (
-    <Shell active="funds">
+    <Shell karthik active="funds">
       <h1>Trade a fund</h1>
       <p className="sub">Investment head only. Orders go to the paper account, through the same limits as the automatic desk.</p>
       {sp.ok && <div className="card" style={{ borderColor: 'rgba(61,220,151,.4)', marginBottom: 14 }}><b className="up">Done.</b> {sp.ok}</div>}
@@ -33,9 +32,7 @@ export default async function Trade({ searchParams }: { searchParams: Promise<{ 
           <label>Written reason (checkable: what happened, why it moves this fund, what would prove you wrong)
             <textarea name="thesis" rows={4} required minLength={40} placeholder="e.g. Oil fell sharply and energy drags the Dow; a bounce in the broad market funds is likely within three days because …" />
           </label>
-          <label>Trading PIN <input name="pin" type="password" autoComplete="off" required /></label>
-          <button className="btn" type="submit" disabled={locked}>Place paper order</button>
-          {locked && <p className="muted" style={{ margin: 0 }}>Locked: add a <code>TRADE_PIN</code> environment variable in Vercel to enable trading.</p>}
+          <button className="btn" type="submit">Place paper order</button>
         </form>
         <div className="card">
           <div className="eyebrow">Guardrails on this form</div>
