@@ -52,7 +52,7 @@ State lives in Postgres. The dark dashboard (styled after the "Nexus Capital" re
 
 ```bash
 npm install
-npm test          # 30 tests: sizing, exits, learning, paper-only guard, e-mail security, full trade lifecycle
+npm test          # 35 tests: sizing, exits, learning, paper-only guard, e-mail security, full trade lifecycle
 npm run typecheck
 npm run dev
 ```
@@ -67,3 +67,9 @@ npm run dev
 - The model reads headlines and summaries, not full articles, to keep costs near zero (about $0.0025 per scan on a Google Flash model).
 
 *Learning exercise. Nothing here is investment advice.*
+
+## Running and checking the live system
+
+- `heartbeat` (GitHub Actions) calls the engine every 5 minutes during US market hours; it keeps going until the workflow is disabled.
+- `checks` (manual) runs the setup, AI and one-tick self-checks against the live site; `mailtest` (manual) sends one test email from the system mailbox to the report address.
+- Defaults worth knowing: up to 10 new trades a day, about 4% of the portfolio per trade at typical conviction, 10% hard cap per stock, 5% cash reserve, 3-trading-day exit. Karthik can change any of them by email.
