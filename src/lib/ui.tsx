@@ -49,6 +49,7 @@ const SECTIONS: { label?: string; items: Item[] }[] = [
     { key: 'sources', href: '/sources', label: 'News Sources', icon: 'news', children: [
       { href: '/sources/regulators', label: 'Regulator filings' }, { href: '/sources/newswires', label: 'Company newswires' }, { href: '/sources/trust', label: 'Source trust scores' },
     ] },
+    { key: 'funds', href: '/funds', label: 'Funds', icon: 'wallet' },
     { key: 'reports', href: '/reports', label: 'Daily Reports', icon: 'file' },
     { key: 'mailbox', href: '/mailbox', label: 'Mailbox', icon: 'mail' },
   ] },
@@ -292,7 +293,7 @@ export function RangeMenu({ current, path }: { current: RangeKey; path: string }
   );
 }
 
-function IndexCard({ name, tag, d }: { name: string; tag: string; d: Dow | null }) {
+export function IndexCard({ name, tag, d }: { name: string; tag: string; d: Dow | null }) {
   const head = (live: string) => <div className="row spread"><b>{name} <span className="muted" style={{ fontWeight: 400 }}>· {tag}</span></b><span className="livepill lg g"><i />{live}</span></div>;
   if (!d) return <div className="card">{head('Unavailable')}<p className="muted" style={{ margin: '24px 0' }}>Live data unavailable right now. Retrying automatically.</p></div>;
   const W = 300, H = 120, L = 4, R = 4, T = 8, B = 8;

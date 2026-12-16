@@ -73,3 +73,17 @@ export async function getMarkets() {
   return { indexes: INDEXES.map((i, k) => ({ ...i, d: idx[k] })), news };
 }
 export type Markets = Awaited<ReturnType<typeof getMarkets>>;
+
+/** Well-known funds shown as a watchlist (display only: the desk places no orders in them). */
+export const FUNDS = [
+  { sym: 'SPY', name: 'SPDR S&P 500 ETF', tag: 'SPY' }, { sym: 'QQQ', name: 'Invesco QQQ Trust', tag: 'QQQ' },
+  { sym: 'DIA', name: 'SPDR Dow Jones Industrial ETF', tag: 'DIA' }, { sym: 'IWM', name: 'iShares Russell 2000 ETF', tag: 'IWM' },
+  { sym: 'VTI', name: 'Vanguard Total Stock Market ETF', tag: 'VTI' }, { sym: 'VOO', name: 'Vanguard S&P 500 ETF', tag: 'VOO' },
+  { sym: 'XLK', name: 'Technology Select Sector SPDR', tag: 'XLK' }, { sym: 'XLF', name: 'Financial Select Sector SPDR', tag: 'XLF' },
+  { sym: 'XLV', name: 'Health Care Select Sector SPDR', tag: 'XLV' }, { sym: 'GLD', name: 'SPDR Gold Shares', tag: 'GLD' },
+  { sym: 'TLT', name: 'iShares 20+ Year Treasury Bond ETF', tag: 'TLT' }, { sym: 'INDA', name: 'iShares MSCI India ETF', tag: 'INDA' },
+] as const;
+export async function getFunds() {
+  const d = await Promise.all(FUNDS.map((f) => getIndex(f.sym)));
+  return FUNDS.map((f, i) => ({ ...f, d: d[i] }));
+}
