@@ -122,7 +122,7 @@ describe('quiet days and the daily report', () => {
     await tick();
     expect(h.sent).toHaveLength(1);
     expect(h.sent[0].to).toBe('squad_1@pg27.mesaschool.co');
-    expect(h.sent[0].text).toMatch(/Nothing\. No trades were placed/);
+    expect(h.sent[0].text).toMatch(/Changes: None/);
     expect(h.sent[0].text).toMatch(/No new unprocessed news/);
     await tick();                                        // idempotent: no second report that day
     expect(h.sent).toHaveLength(1);

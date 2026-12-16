@@ -23,61 +23,63 @@ const usd = (n: number) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString
 const pct = (n: number) => (n >= 0 ? '+' : '') + (n * 100).toFixed(2) + '%';
 const links = (t: any) => (t.news as any[]).map((n) => `   - ${n.title} (${n.source_id}) ${n.url}`).join('\n');
 
-export function renderText(d: ReportData): string {
-  const L: string[] = [];
-  L.push(`Anchorline Capital – pre-market report for ${d.sessionDate}`);
-  L.push('');
-  L.push(`PORTFOLIO: ${usd(d.equity)} (${pct(d.equity / START_CAPITAL - 1)} since start, ${pct(d.equity / d.prevEquity - 1)} vs last close). Cash ${usd(d.cash)}.`);
-  L.push('');
-  if (!d.bought.length && !d.sold.length) {
-    L.push('WHAT WAS DONE: Nothing. No trades were placed.');
-    L.push(...(d.noTradeReasons.length ? d.noTradeReasons.map((r) => `  - ${r}`) : ['  - No news met the bar since the last report.']));
+const trunc = (s: string, n: number) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
+interface Line { text: string; html: string }
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const line = (label: string, text: string): Line => ({ text: `${label} ${text}`, html: `<b>${esc(label)}</b> ${esc(text)}` });
+
+/** The report is four short lines, written in the mail itself: what changed, why, which news, where we stand. */
+export function reportLines(d: ReportData): Line[] {
+  const out: Line[] = [];
+  const first = (t: any) => (t.news as any[] | undefined)?.[0];
+
+  // 1. What changed
+  const parts: string[] = [];
+  if (d.bought.length) parts.push(`Bought ${d.bought.map((t) => `${t.symbol} ${usd(t.entry_notional)}`).join(', ')}.`);
+  if (d.sold.length) parts.push(`Sold ${d.sold.map((t) => `${t.symbol} ${pct(t.return_pct ?? 0)} (${usd(t.pnl ?? 0)}, ${trunc(t.exit_reason ?? 'closed', 40)})`).join(', ')}.`);
+  out.push(parts.length ? line('Changes:', parts.join(' ')) : line('Changes:', 'None. Nothing was bought or sold.'));
+
+  // 2. Why
+  if (d.bought.length || d.sold.length) {
+    const why = [
+      ...d.bought.map((t) => `${t.symbol}: ${trunc(String(t.thesis).replace(/^Manual order by Karthik: /, ''), 120)}`),
+      ...d.sold.map((t) => `${t.symbol} sold because ${trunc(t.exit_reason ?? 'its exit rule triggered', 60)}`),
+    ];
+    out.push(line('Why:', why.join(' | ')));
   } else {
-    if (d.bought.length) {
-      L.push('BOUGHT:');
-      for (const t of d.bought) L.push(` * ${t.symbol} ${usd(t.entry_notional)} – ${t.thesis}\n   Confidence ${(t.confidence * 100).toFixed(0)}%, score ${Number(t.score).toFixed(2)}. News:\n${links(t)}`);
-    }
-    if (d.sold.length) {
-      L.push('SOLD:');
-      for (const t of d.sold) L.push(` * ${t.symbol} ${pct(t.return_pct ?? 0)} (${usd(t.pnl ?? 0)}) – ${t.exit_reason}. Bought because: ${t.thesis}`);
-    }
+    const why = d.noTradeReasons.length ? d.noTradeReasons.map((r) => trunc(r, 140))
+      : d.skips.length ? d.skips.slice(0, 2).map((x) => `${x.symbol} skipped: ${trunc(x.reason, 100)}`)
+      : ['No news met the bar since the last report.'];
+    out.push(line('Why:', why.join(' | ')));
   }
-  if (d.skips.length) {
-    L.push('', 'CONSIDERED BUT NOT TRADED:');
-    for (const s of d.skips) L.push(` * ${s.symbol}: ${s.reason}`);
-  }
-  L.push('', 'OPEN POSITIONS:');
-  if (!d.open.length) L.push(' None.');
-  for (const t of d.open) L.push(` * ${t.symbol} entered ${t.session_date} at ${usd(t.entry_price ?? 0)}; must be sold by ${t.deadline_date ?? 'TBD'}. Reason: ${t.thesis}`);
-  if (d.closedEarlier.length) {
-    L.push('', 'EARLIER TRADES NOW CLOSED:');
-    for (const t of d.closedEarlier) L.push(` * ${t.symbol} ${pct(t.return_pct ?? 0)} (${usd(t.pnl ?? 0)}) – ${t.exit_reason}`);
-  }
-  L.push('', 'INSTRUCTIONS & EMAIL:');
-  if (!d.settingsChanges.length && !d.emails.length) L.push(' No new emails.');
-  for (const c of d.settingsChanges) L.push(` * Applied from your email: ${c.note}`);
-  for (const e of d.emails.filter((x) => x.outcome !== 'applied')) {
-    L.push(` * ${e.authorised ? 'From you' : 'From ' + e.from + ' (not authorised, ignored)'}: "${e.subject}" – ${e.outcome}${e.detail ? ': ' + e.detail : ''}`);
-  }
-  L.push('', `COST: AI usage since the last report ${usd(d.llmCostSince)}.`);
-  L.push('', 'SOURCE TRUST (learned from closed trades):');
-  for (const s of d.sources) L.push(` * ${s.name}: ${(s.trust * 100).toFixed(0)}% (${s.wins}/${s.n_trades} winning trades)`);
-  L.push('', 'Paper-trading pilot. Nothing here is investment advice.');
-  return L.join('\n');
+
+  // 3. News, with links
+  const items: { sym: string; n: any }[] = [];
+  for (const t of d.bought) { const n = first(t); if (n) items.push({ sym: t.symbol, n }); }
+  if (!items.length) for (const x of d.skips) { const n = (x.news as any[] | undefined)?.[0]; if (n && items.length < 2) items.push({ sym: x.symbol, n }); }
+  if (items.length) {
+    const text = items.slice(0, 3).map((i) => `${i.sym}: “${trunc(i.n.title, 90)}” (${i.n.source_id}) ${i.n.url}`).join(' | ');
+    const html = items.slice(0, 3).map((i) => `${esc(i.sym)}: <a href="${esc(i.n.url)}">${esc(trunc(i.n.title, 90))}</a> (${esc(String(i.n.source_id))})`).join(' | ');
+    out.push({ text: `News: ${text}`, html: `<b>News:</b> ${html}` });
+  } else out.push(line('News:', 'No qualifying news item behind any trade today.'));
+
+  // 4. Where we stand
+  const next = d.open.map((t) => t.deadline_date).filter(Boolean).sort()[0];
+  const rule = d.settingsChanges.length ? ` Rule change applied: ${trunc(d.settingsChanges[d.settingsChanges.length - 1].note, 80)}.` : '';
+  out.push(line('Portfolio:', `${usd(d.equity)} (${pct(d.equity / START_CAPITAL - 1)} since start), ${d.open.length} open position(s)${next ? `, next sell-by ${next}` : ''}.${rule}`));
+  return out;
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export function renderHtml(text: string): string {
-  const body = esc(text).replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1">$1</a>');
-  return `<div style="font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1a1a1a"><pre style="font-family:inherit;white-space:pre-wrap">${body}</pre></div>`;
-}
+export const renderText = (d: ReportData) => reportLines(d).map((l) => l.text).join('\n');
+export const renderHtml = (d: ReportData) =>
+  `<div style="font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.6;color:#1a1a1a">${reportLines(d).map((l) => `<div style="margin:0 0 8px">${l.html}</div>`).join('')}</div>`;
 
 export async function buildReport(sessionDate: string, account: alp.Account): Promise<ReportData> {
   const last = (await q(`SELECT sent_at FROM reports ORDER BY sent_at DESC LIMIT 1`))[0]?.sent_at;
   const since = new Date(last ?? Date.now() - 4 * 86400000).toISOString();
   const bought = await q(`SELECT * FROM trades WHERE entry_at >= $1 OR (created_at >= $1 AND status IN ('pending_entry'))`, [since]);
   const sold = await q(`SELECT * FROM trades WHERE status='closed' AND exit_at >= $1`, [since]);
-  const decisions = await q(`SELECT symbol, action, reason FROM decisions WHERE ts >= $1 ORDER BY ts`, [since]);
+  const decisions = await q(`SELECT symbol, action, reason, news FROM decisions WHERE ts >= $1 ORDER BY ts`, [since]);
   const srcs = await q(`SELECT name, n_trades, wins, sum_return FROM sources ORDER BY name`);
   const costs = await q(`SELECT COALESCE(SUM(cost_usd),0) AS c FROM llm_calls WHERE ts >= $1`, [since]);
   return {
@@ -105,10 +107,10 @@ export async function maybeSendReport(now: Date, _clock: alp.Clock): Promise<str
 
   const account = await alp.getAccount();
   const data = await buildReport(today, account);
-  const text = renderText(data);
-  const subject = `Anchorline pilot – pre-market report ${today} (${data.bought.length} bought, ${data.sold.length} sold)`;
+  const text = renderText(data), html = renderHtml(data);
+  const subject = `Anchorline Capital – pre-market report ${today}: ${data.bought.length || data.sold.length ? `bought ${data.bought.length}, sold ${data.sold.length}` : 'no changes'}`;
   let delivered = true, error: string | null = null;
-  try { await sendMail(REPORT_TO(), subject, text, renderHtml(text)); }
+  try { await sendMail(REPORT_TO(), subject, text, html); }
   catch (e) { delivered = false; error = e instanceof Error ? e.message : String(e); }
   await q(
     `INSERT INTO reports(session_date, subject, body_text, delivered, error) VALUES ($1,$2,$3,$4,$5)
