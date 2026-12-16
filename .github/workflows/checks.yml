@@ -1,0 +1,20 @@
+# Manual only: runs the app's self-checks against the live deployment and prints the results.
+name: checks
+on:
+  workflow_dispatch: {}
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Setup, AI check, then one engine tick
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -uo pipefail
+          for job in setup llmcheck tick; do
+            echo "== $job"
+            curl --silent --show-error --max-time 150 -w '\nHTTP %{http_code}\n' \
+              -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL%/}/api/cron/$job"
+          done
