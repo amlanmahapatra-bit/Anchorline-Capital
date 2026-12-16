@@ -110,3 +110,12 @@ body{font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
 .btn,.pillbtn.on{background:linear-gradient(155deg,#58c79d,#2f9a73 55%,#237a5b);color:#04160f;border:0;box-shadow:0 6px 18px rgba(47,154,115,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn:hover{filter:brightness(1.08)}
 .sidecard .btn.sm{background:linear-gradient(155deg,#16382c,#0c2219);color:#d9fbe9;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+
+.who{position:relative}.who summary{list-style:none;cursor:pointer}.who summary::-webkit-details-marker{display:none}
+.who .chev{margin-left:4px;color:var(--mute)}.who[open] .chev{transform:rotate(180deg)}
+.avatar{object-fit:cover}
+.menu{position:absolute;right:0;top:calc(100% + 10px);width:290px;z-index:50;padding:8px;border-radius:18px;background:linear-gradient(#171b1c,#0f1213);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.menu .mh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#59625f;padding:8px 10px 6px}
+.mi{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;color:var(--ink);text-decoration:none}
+.mi:hover{background:rgba(255,255,255,.06)}.mi img{border-radius:50%;flex:none}
+.mi b{display:block;font-size:13.5px}.mi small{color:var(--mute);font-size:12px}

@@ -95,11 +95,29 @@ export function Shell({ active, heartbeat, children }: { active: string; heartbe
           </form>
           <div className="row">
             <Link href="/karthik#emails" className="bell" aria-label="Emails and alerts"><I n="bell" /></Link>
-            <div className="user">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.svg" alt="Anchorline Capital" className="avatar" />
-              <div><b>Anchorline Capital</b><small>Family Office</small></div>
-            </div>
+            <details className="who">
+              <summary className="user">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo.svg" alt="Anchorline Capital" className="avatar" />
+                <div><b>Anchorline Capital</b><small>Family Office</small></div>
+                <span className="chev">⌄</span>
+              </summary>
+              <div className="menu">
+                <div className="mh">Switch view</div>
+                {[
+                  ['/karthik', '/avatars/karthik.svg', 'Karthik', 'Investment Head · every trade'],
+                  ['/families', '/avatars/poc.svg', 'Family POC', 'All 14 families'],
+                  ['/family/1', '/avatars/poc.svg', 'One family', 'Single family view'],
+                  ['/anand', '/avatars/anand.svg', 'Mr Anand', 'Owner · overall summary'],
+                  ['/about', '/logo.svg', 'About Anchorline', 'One-page overview'],
+                ].map(([h, img, t, d]) => (
+                  <Link key={h} href={h} className="mi">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img} alt="" width="38" height="38" /><span><b>{t}</b><small>{d}</small></span>
+                  </Link>
+                ))}
+              </div>
+            </details>
           </div>
         </div>
         {heartbeat && <div className="beat"><i />{heartbeat}</div>}
