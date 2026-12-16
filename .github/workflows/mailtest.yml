@@ -1,0 +1,18 @@
+# Manual only: sends one test email from the system mailbox to the report address.
+name: mailtest
+on:
+  workflow_dispatch: {}
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the app to send a test email
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/cron/mailcheck"
