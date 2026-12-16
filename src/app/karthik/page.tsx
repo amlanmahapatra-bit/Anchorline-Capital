@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { activityByDay, overview, costsByDay, recentDecisions, recentEmails, settingsLog, reportsSent, sourceTable } from '@/lib/dash';
 import { getMarkets } from '@/lib/market';
 import { Markets, RangeMenu, AreaChart, Bars, Donut, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
@@ -22,7 +21,6 @@ export default async function Karthik({ searchParams }: { searchParams: Promise<
   return (
     <Shell karthik active="analytics">
       <h1 className="sr">Investment head</h1>
-      <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 12 }}><Link href="/karthik/funds" className="btn sm">Funds and trading</Link></div>
       <div className="dash">
         <div className="dl">
           <div className="grid g3">

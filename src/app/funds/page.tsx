@@ -9,7 +9,7 @@ export default async function Funds() {
   return (
     <Shell active="funds">
       <h1>Funds</h1>
-      <p className="sub">Well-known funds the desk keeps an eye on, with live prices. These are display-only here: no orders can be placed from this view.</p>
+      <p className="sub">Well-known funds the desk keeps an eye on, with live prices. Reference prices only: no orders can be placed from any dashboard.</p>
       <div className="grid g3">{funds.map((f) => <div key={f.sym}><IndexCard name={f.name} tag={f.tag} d={f.d} /></div>)}</div>
       <AutoRefresh every={60} />
     </Shell>

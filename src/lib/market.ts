@@ -74,7 +74,7 @@ export async function getMarkets() {
 }
 export type Markets = Awaited<ReturnType<typeof getMarkets>>;
 
-/** Well-known funds shown as a watchlist (Karthik can trade them with paper money, within the same limits). */
+/** Well-known funds shown as a watchlist (reference only, no orders are placed from the dashboard). */
 export const FUNDS = [
   { sym: 'SPY', name: 'SPDR S&P 500 ETF', tag: 'SPY' }, { sym: 'QQQ', name: 'Invesco QQQ Trust', tag: 'QQQ' },
   { sym: 'DIA', name: 'SPDR Dow Jones Industrial ETF', tag: 'DIA' }, { sym: 'IWM', name: 'iShares Russell 2000 ETF', tag: 'IWM' },
