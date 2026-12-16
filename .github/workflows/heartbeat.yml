@@ -1,0 +1,26 @@
+# The system's heartbeat. Vercel's free (Hobby) plan allows only ONE cron run per day, but the
+# pilot must watch the market all session, so this workflow calls the same endpoint every 5 minutes
+# during US market hours (13:00-21:55 UTC covers 08:00-16:55 US Eastern in winter).
+# Required repository secrets: APP_URL (e.g. https://your-app.vercel.app) and CRON_SECRET.
+name: heartbeat
+on:
+  schedule:
+    - cron: '*/5 13-21 * * 1-5'
+  workflow_dispatch: {}
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the tick endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error --max-time 150 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/cron/tick"
