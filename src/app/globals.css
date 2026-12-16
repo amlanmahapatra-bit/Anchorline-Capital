@@ -140,3 +140,7 @@ body{font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
 .card:has(.rangemenu[open]){overflow:visible;position:relative;z-index:5}
 .rangemenu .rm{max-height:none}
 .livepill{flex:none;white-space:nowrap}.row.spread>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tradeform{display:flex;flex-direction:column;gap:12px}.tradeform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+.tradeform input,.tradeform select,.tradeform textarea{background:#0d1011;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 12px;font:inherit}
+.tradeform button:disabled{opacity:.45;cursor:not-allowed}.tradeform .btn{border:0;cursor:pointer;align-self:flex-start;padding:10px 24px}

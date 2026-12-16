@@ -12,7 +12,7 @@ export default function Governance() {
         <div className="card sec" id="governance"><h2>Governance</h2>
           <ul className="plain">
             <li>The committee needs <b>at least 20 completed trades</b> before it can judge the desk.</li>
-            <li>All dashboards are read-only: no orders can be placed from them.</li>
+            <li>Dashboards are read-only, except Karthik’s Trade page: it needs a PIN, a written reason and a news item, and keeps every limit.</li>
             <li>Each audience sees only what it needs: the guardrails are shown on every view.</li>
             <li>The cost of running the desk is measured per call and shown per day.</li>
           </ul>

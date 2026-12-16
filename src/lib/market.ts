@@ -47,7 +47,7 @@ async function pageImage(url: string): Promise<string | undefined> {
 }
 
 /** Latest market headlines (Yahoo Finance feed for the three indexes), newest first, de-duplicated. */
-export async function getMarketNews(n = 6): Promise<NewsItem[]> {
+export async function getMarketNews(n = 6, withImages = true): Promise<NewsItem[]> {
   try {
     const r = await fetch('https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EDJI,%5EGSPC,%5EIXIC&region=US&lang=en-US', {
       headers: { 'User-Agent': 'Mozilla/5.0' }, cache: 'no-store', signal: AbortSignal.timeout(6000),
@@ -63,7 +63,7 @@ export async function getMarketNews(n = 6): Promise<NewsItem[]> {
       out.push({ title, link, desc: g('description'), ts: Date.parse(g('pubDate')) / 1000 || 0, src: new URL(link).hostname.replace(/^www\./, '') });
     }
     const top = out.sort((a, b) => b.ts - a.ts).slice(0, n);
-    await Promise.all(top.map(async (it) => { it.img = await pageImage(it.link); }));
+    if (withImages) await Promise.all(top.map(async (it) => { it.img = await pageImage(it.link); }));
     return top;
   } catch { return []; }
 }
@@ -74,7 +74,7 @@ export async function getMarkets() {
 }
 export type Markets = Awaited<ReturnType<typeof getMarkets>>;
 
-/** Well-known funds shown as a watchlist (display only: the desk places no orders in them). */
+/** Well-known funds shown as a watchlist (Karthik can trade them with paper money, within the same limits). */
 export const FUNDS = [
   { sym: 'SPY', name: 'SPDR S&P 500 ETF', tag: 'SPY' }, { sym: 'QQQ', name: 'Invesco QQQ Trust', tag: 'QQQ' },
   { sym: 'DIA', name: 'SPDR Dow Jones Industrial ETF', tag: 'DIA' }, { sym: 'IWM', name: 'iShares Russell 2000 ETF', tag: 'IWM' },
