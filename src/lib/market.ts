@@ -32,7 +32,7 @@ export interface NewsItem { title: string; link: string; desc: string; ts: numbe
 const dec = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").trim();
 
 /** The article's own picture (its og:image / twitter:image tag), if the page offers one. */
-async function pageImage(url: string): Promise<string | undefined> {
+export async function pageImage(url: string): Promise<string | undefined> {
   try {
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, cache: 'no-store', signal: AbortSignal.timeout(4500), redirect: 'follow' });
     if (!r.ok) return undefined;

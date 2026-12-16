@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { reportLines, renderText, renderHtml, type ReportData } from '../src/lib/report';
+import { reportLines, renderText, renderHtml, reportSubject, type ReportData } from '../src/lib/report';
 
 const base: ReportData = {
   sessionDate: '2026-12-17', equity: 102515.82, cash: 90000, prevEquity: 101000, bought: [], sold: [], closedEarlier: [], open: [],
@@ -19,7 +19,9 @@ describe('daily report email', () => {
     expect(text).toMatch(/Bought MU \$4,100\.00/); expect(text).toMatch(/Sold LLY \+4\.20%/);
     expect(text).toContain('https://news.test/mu'); expect(text).toMatch(/Rule change applied/);
     expect(text.split('\n')).toHaveLength(4);
-    expect(renderHtml(d)).toContain('<a href="https://news.test/mu">');
+    expect(renderHtml(d, { 'https://news.test/mu': 'https://img.test/mu.jpg' })).toContain('https://img.test/mu.jpg');
+    expect(reportSubject(d)).toMatch(/TRADES MADE: bought MU · sold LLY/);
+    expect(renderHtml(d)).toContain('/api/email/chart');
   });
   it('quiet day: still four lines, says nothing was done and why', () => {
     const d = { ...base, noTradeReasons: ['Reviewed 40 items; none was a specific, unpriced company event.'],
@@ -28,5 +30,7 @@ describe('daily report email', () => {
     expect(text.split('\n')).toHaveLength(4);
     expect(text).toMatch(/Changes: None/); expect(text).toMatch(/none was a specific/);
     expect(text).toContain('https://news.test/ba');
+    expect(reportSubject(d)).toMatch(/QUIET DAY/);
+    expect(renderHtml(d)).toContain('No trades today');
   });
 });
