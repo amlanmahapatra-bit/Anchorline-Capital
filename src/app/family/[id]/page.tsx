@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { activityByDay, overview } from '@/lib/dash';
 import { ActivityCard, AreaChart, Bars, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
+import { BalanceToggle } from '@/lib/BalanceToggle';
 import { FAMILIES, START_CAPITAL } from '@/lib/families';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export default async function Family({ params }: { params: Promise<{ id: string 
           </div>
           <Panel title={`${fam.name} · ${(fam.share * 100).toFixed(2)}% of the portfolio`}>
             <div style={{ fontWeight: 600, marginBottom: 8 }}>Your share over time</div>
-            <div className="row spread"><div className="row"><span className="big">{usd(value)}</span><span className={`chip ghost ${value >= start ? '' : 'red'}`}>{pct(value / start - 1)}</span></div><span className="pillbtn">Since 14 Dec ▾</span></div>
+            <BalanceToggle right={<span className="pillbtn">Since 14 Dec ▾</span>}><span className="big">{usd(value)}</span><span className={`chip ghost ${value >= start ? '' : 'red'}`}>{pct(value / start - 1)}</span></BalanceToggle>
             <AreaChart points={series} base={start} label="Your share" />
             <RangeBar labels={['14 Dec', '15 Dec', '16 Dec', '17 Dec', '18 Dec']} />
           </Panel>

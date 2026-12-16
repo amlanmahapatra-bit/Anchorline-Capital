@@ -110,17 +110,32 @@ export function Shell({ active, heartbeat, children }: { active: string; heartbe
   );
 }
 
-/** Gold coin artwork for promo cards (pure SVG, no image files). */
+/** Smooth curve through points (Catmull-Rom converted to cubic Béziers), like the reference's flowing lines. */
+function smooth(pts: [number, number][]): string {
+  if (pts.length < 2) return '';
+  const f = (n: number) => n.toFixed(1);
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), cl = (y: number) => Math.max(lo, Math.min(hi, y));
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(cl(p1[1] + (p2[1] - p0[1]) / 6))} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(cl(p2[1] - (p3[1] - p1[1]) / 6))} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d;
+}
+
+/** Gold and silver coin artwork for promo cards (pure SVG, no image files). */
 export function Coins({ className }: { className?: string }) {
+  const ridge = (cx: number, cy: number, r: number) => Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * 2 * Math.PI; return <line key={i} x1={cx + Math.cos(a) * (r - 4)} y1={cy + Math.sin(a) * (r - 4)} x2={cx + Math.cos(a) * r} y2={cy + Math.sin(a) * r} stroke="#7a5314" strokeOpacity=".55" strokeWidth="2" />; });
   return (
-    <svg className={className} viewBox="0 0 220 200" aria-hidden="true">
+    <svg className={className} viewBox="0 0 240 220" aria-hidden="true">
       <defs>
-        <radialGradient id="cg" cx=".35" cy=".3" r=".9"><stop offset="0" stopColor="#fff0b3" /><stop offset=".45" stopColor="#d9a93a" /><stop offset="1" stopColor="#7a5314" /></radialGradient>
-        <radialGradient id="sg" cx=".35" cy=".3" r=".9"><stop offset="0" stopColor="#ffffff" /><stop offset=".5" stopColor="#b9bec2" /><stop offset="1" stopColor="#5d6367" /></radialGradient>
+        <radialGradient id="cg" cx=".32" cy=".25" r=".95"><stop offset="0" stopColor="#fff6c9" /><stop offset=".3" stopColor="#f0c04a" /><stop offset=".7" stopColor="#b97f1d" /><stop offset="1" stopColor="#5e3d0c" /></radialGradient>
+        <radialGradient id="sg" cx=".32" cy=".25" r=".95"><stop offset="0" stopColor="#ffffff" /><stop offset=".35" stopColor="#c9ced2" /><stop offset=".8" stopColor="#6c7378" /><stop offset="1" stopColor="#3c4145" /></radialGradient>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#000" floodOpacity=".55" /></filter>
       </defs>
-      <g transform="rotate(-18 110 100)"><ellipse cx="110" cy="118" rx="62" ry="62" fill="url(#sg)" /><ellipse cx="110" cy="118" rx="46" ry="46" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="3" /></g>
-      <g transform="rotate(14 80 80)"><circle cx="86" cy="86" r="58" fill="url(#cg)" /><circle cx="86" cy="86" r="42" fill="none" stroke="#fff3c4" strokeOpacity=".55" strokeWidth="3" /><path d="M70 104V68h16c10 0 17 6 17 18s-7 18-17 18zM78 76v20h8c6 0 9-4 9-10s-3-10-9-10z" fill="#fff3c4" fillOpacity=".75" /></g>
-      <g transform="rotate(-8 150 150)"><circle cx="150" cy="148" r="40" fill="url(#cg)" /><circle cx="150" cy="148" r="28" fill="none" stroke="#fff3c4" strokeOpacity=".5" strokeWidth="2.5" /></g>
+      <g filter="url(#sh)" transform="rotate(-24 95 140)"><circle cx="95" cy="150" r="64" fill="url(#sg)" />{ridge(95, 150, 64)}<circle cx="95" cy="150" r="48" fill="none" stroke="#fff" strokeOpacity=".4" strokeWidth="3" /><path d="M82 168v-36h14c10 0 16 5 16 18s-6 18-16 18zM90 140v20h6c6 0 8-4 8-10s-2-10-8-10z" fill="#e8ecee" fillOpacity=".7" /></g>
+      <g filter="url(#sh)" transform="rotate(18 150 100)"><circle cx="150" cy="104" r="62" fill="url(#cg)" />{ridge(150, 104, 62)}<circle cx="150" cy="104" r="46" fill="none" stroke="#fff3c4" strokeOpacity=".6" strokeWidth="3" /><path d="M136 124V84h16c11 0 18 6 18 20s-7 20-18 20zM144 92v24h8c7 0 10-5 10-12s-3-12-10-12z" fill="#fff3c4" fillOpacity=".8" /></g>
+      <g filter="url(#sh)" transform="rotate(-10 190 170)"><circle cx="186" cy="172" r="40" fill="url(#cg)" />{ridge(186, 172, 40)}<circle cx="186" cy="172" r="28" fill="none" stroke="#fff3c4" strokeOpacity=".55" strokeWidth="2.5" /></g>
     </svg>
   );
 }
@@ -137,15 +152,20 @@ export function Promo({ title, text, cta, href }: { title: string; text: string;
 }
 
 export function Stat({ k, v, chip, chipTone, className }: { k: string; v: ReactNode; chip?: string; chipTone?: 'up' | 'down' | 'grey'; className?: string }) {
+  const tone = chipTone ?? 'up';
   return (
     <div className="card stat">
-      <div className="k"><span>{k}</span><span>⋮</span></div>
-      <div className={`v ${className ?? ''}`}>{v}{chip && <span className={`chip ${chipTone === 'down' ? 'red' : chipTone === 'grey' ? 'grey' : ''}`}>{chipTone === 'down' ? '↘' : chipTone === 'grey' ? '' : '↗'} {chip}</span>}</div>
+      <div className="k"><span>{k}</span><span className="dots">⋮</span></div>
+      <div className={`v ${className ?? ''}`}>{v}
+        {chip && (tone === 'grey'
+          ? <span className="chip grey">{chip}</span>
+          : <span className={`delta ${tone === 'down' ? 'dn' : ''}`}><i>{tone === 'down' ? '↘' : '↗'}</i>{chip}</span>)}
+      </div>
     </div>
   );
 }
 
-/** Area chart with gradient fill, right-hand axis ticks and a marker on the latest point (as in the reference design). */
+/** Area chart: smooth line, vertical guides, right-hand axis, and a marker with a tooltip on the latest point (as in the reference). */
 export function AreaChart({ points, base, label = 'Latest' }: { points: { ts: string | Date; equity: number }[]; base: number; label?: string }) {
   if (points.length < 2) return <div className="empty">The chart appears after the first few heartbeats.</div>;
   const W = 1000, H = 280, L = 12, R = 70, T = 16, B = 34;
@@ -154,28 +174,36 @@ export function AreaChart({ points, base, label = 'Latest' }: { points: { ts: st
   const lo0 = Math.min(base, ...ys), hi0 = Math.max(base, ...ys), pad = (hi0 - lo0 || 1) * 0.15, lo = lo0 - pad, hi = hi0 + pad;
   const X = (t: number) => L + ((t - x0) / (x1 - x0 || 1)) * (W - L - R);
   const Y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const line = points.map((p, i) => `${i ? 'L' : 'M'}${X(+new Date(p.ts)).toFixed(1)},${Y(p.equity).toFixed(1)}`).join(' ');
+  // thin the series so the curve stays smooth and light
+  const step = Math.max(1, Math.floor(points.length / 80));
+  const pts: [number, number][] = points.filter((_, i) => i % step === 0 || i === points.length - 1).map((p) => [X(+new Date(p.ts)), Y(p.equity)]);
+  const line = smooth(pts);
   const area = `${line} L${X(x1).toFixed(1)},${H - B} L${X(x0).toFixed(1)},${H - B} Z`;
   const last = points[points.length - 1], lx = X(+new Date(last.ts)), ly = Y(last.equity);
   const ticks = [hi0, (hi0 + lo0) / 2, lo0];
   const labels = [0, 1, 2, 3, 4].map((i) => new Date(x0 + ((x1 - x0) * i) / 4));
-  const tipX = Math.min(lx - 150, W - R - 160);
+  const tipX = Math.min(lx - 205, W - R - 210), change = last.equity / base - 1;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Portfolio value over time">
-      <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3ddc97" stopOpacity=".28" /><stop offset="1" stopColor="#3ddc97" stopOpacity="0" /></linearGradient></defs>
-      {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={L} x2={W - R} y1={T + f * (H - T - B)} y2={T + f * (H - T - B)} stroke="rgba(255,255,255,.05)" />)}
-      <line x1={L} x2={W - R} y1={Y(base)} y2={Y(base)} stroke="rgba(255,255,255,.18)" strokeDasharray="4 5" />
+      <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3ddc97" stopOpacity=".22" /><stop offset="1" stopColor="#3ddc97" stopOpacity="0" /></linearGradient></defs>
+      {[1, 2, 3, 4].map((i) => <line key={i} x1={L + (i / 4) * (W - L - R)} x2={L + (i / 4) * (W - L - R)} y1={T} y2={H - B} stroke="rgba(255,255,255,.045)" />)}
+      <line x1={L} x2={W - R} y1={Y(base)} y2={Y(base)} stroke="rgba(255,255,255,.16)" strokeDasharray="4 5" />
       <path d={area} fill="url(#ag)" />
-      <path d={line} fill="none" stroke="#3ddc97" strokeWidth="2" strokeLinejoin="round" />
-      <line x1={lx} x2={lx} y1={ly} y2={H - B} stroke="rgba(61,220,151,.5)" strokeDasharray="3 4" />
-      <circle cx={lx} cy={ly} r="6" fill="#0f1213" stroke="#3ddc97" strokeWidth="3" />
-      <g transform={`translate(${tipX},${Math.max(ly - 70, 4)})`}>
-        <rect width="140" height="52" rx="10" fill="#1b2021" stroke="rgba(255,255,255,.1)" />
-        <text x="12" y="19" fontSize="11" fill="#8a9390">{label}</text>
-        <text x="12" y="39" fontSize="15" fontWeight="600" fill="#f1f4f2">{usd(last.equity)}</text>
+      <path d={line} fill="none" stroke="#3ddc97" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+      <line x1={lx} x2={lx} y1={ly} y2={H - B} stroke="rgba(61,220,151,.55)" strokeDasharray="3 4" />
+      <line x1={L} x2={lx} y1={ly} y2={ly} stroke="rgba(61,220,151,.4)" strokeDasharray="3 4" />
+      <circle cx={lx} cy={ly} r="9" fill="rgba(61,220,151,.18)" />
+      <circle cx={lx} cy={ly} r="5" fill="#0f1213" stroke="#3ddc97" strokeWidth="2.5" />
+      <g transform={`translate(${tipX},${Math.max(ly - 86, 2)})`}>
+        <rect width="196" height="70" rx="12" fill="#161a1b" stroke="rgba(255,255,255,.1)" />
+        <text x="14" y="20" fontSize="11" fill="#8a9390">{label}</text>
+        <text x="14" y="43" fontSize="16" fontWeight="600" fill="#f1f4f2">{usd(last.equity)}</text>
+        <rect x="134" y="29" width="48" height="20" rx="10" fill="rgba(61,220,151,.16)" stroke="rgba(61,220,151,.5)" />
+        <text x="158" y="43" fontSize="11" fill="#3ddc97" textAnchor="middle">{change >= 0 ? '↗' : '↘'} {Math.abs(change * 100).toFixed(1)}%</text>
+        <text x="14" y="61" fontSize="10" fill="#6b7370">{usd(last.equity - base)} since start</text>
       </g>
-      {ticks.map((t, i) => <text key={i} x={W - R + 12} y={Y(t) + 4} fontSize="13" fill="#d5dbd8">{compact(t)}</text>)}
-      {labels.map((d, i) => <text key={i} x={L + (i / 4) * (W - L - R)} y={H - 8} fontSize="12" fill="#d5dbd8" textAnchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}>{d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' })}</text>)}
+      {ticks.map((t, i) => <text key={i} x={W - R + 14} y={Y(t) + 4} fontSize="13" fill="#e3e8e5">{compact(t)}</text>)}
+      {labels.map((d, i) => <text key={i} x={L + (i / 4) * (W - L - R)} y={H - 8} fontSize="12" fill="#e3e8e5" textAnchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}>{d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' })}</text>)}
     </svg>
   );
 }
@@ -207,51 +235,52 @@ export function RangeBar({ labels }: { labels: string[] }) {
   );
 }
 
-/** Two-line card: buys (green) vs sells (red) per day. */
+/** Two-line card: buys (green) vs sells (amber) per day, as in the reference's ETH/USD card. */
 export function ActivityCard({ data, title, pnl }: { data: { label: string; buys: number; sells: number }[]; title: string; pnl: number }) {
-  const W = 300, H = 170, L = 24, B = 24, T = 10, R = 8;
-  const max = Math.max(4, ...data.flatMap((d) => [d.buys, d.sells]));
+  const W = 300, H = 180, L = 26, B = 24, T = 10, R = 8;
+  const top = Math.max(4, ...data.flatMap((d) => [d.buys, d.sells])), max = Math.ceil(top / 4) * 4;
   const X = (i: number) => L + (i / (data.length - 1)) * (W - L - R), Y = (v: number) => T + (1 - v / max) * (H - T - B);
-  const path = (k: 'buys' | 'sells') => data.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(d[k]).toFixed(1)}`).join(' ');
+  const path = (k: 'buys' | 'sells') => smooth(data.map((d, i) => [X(i), Y(d[k])] as [number, number]));
+  const total = data.reduce((a, d) => a + d.buys, 0);
   return (
     <div className="card">
-      <div className="row spread"><b>{title}</b><span className="muted">⋮</span></div>
-      <div className="legend"><span><i style={{ background: '#3ddc97' }} />Buy</span><span><i style={{ background: '#ef5a5f' }} />Sell</span></div>
+      <div className="row spread"><b>{title}</b><span className="dots">⋮</span></div>
+      <div className="legend2"><span className="lg g"><i />Buy</span><span className="lg y"><i />Sell</span></div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Buys and sells per day">
-        {[0, 0.5, 1].map((f) => <g key={f}><line x1={L} x2={W - R} y1={Y(max * f)} y2={Y(max * f)} stroke="rgba(255,255,255,.06)" /><text x={L - 6} y={Y(max * f) + 4} fontSize="10" fill="#8a9390" textAnchor="end">{Math.round(max * f)}</text></g>)}
-        <path d={path('buys')} fill="none" stroke="#3ddc97" strokeWidth="2" strokeLinejoin="round" />
-        <path d={path('sells')} fill="none" stroke="#ef5a5f" strokeWidth="2" strokeLinejoin="round" />
+        {[0, 1, 2, 3, 4].map((f) => <g key={f}><line x1={L} x2={W - R} y1={Y((max / 4) * f)} y2={Y((max / 4) * f)} stroke="rgba(255,255,255,.05)" /><text x={L - 8} y={Y((max / 4) * f) + 4} fontSize="10" fill="#8a9390" textAnchor="end">{Math.round((max / 4) * f)}</text></g>)}
+        <path d={path('buys')} fill="none" stroke="#3ddc97" strokeWidth="1.8" strokeLinecap="round" />
+        <path d={path('sells')} fill="none" stroke="#c99a52" strokeWidth="1.8" strokeLinecap="round" />
         {data.map((d, i) => <text key={i} x={X(i)} y={H - 6} fontSize="10" fill="#8a9390" textAnchor="middle">{d.label}</text>)}
       </svg>
-      <div className="row spread foot"><span>Realised P&amp;L</span><b className={cls(pnl)}>{usd(pnl)}</b></div>
+      <div className="foot2"><div className="row spread"><span>Realised P&amp;L</span><b className={cls(pnl)}>{usd(pnl)}</b></div><div className="row spread muted"><span>{total} buys this week</span><span>{data[0]?.label} – {data[data.length - 1]?.label}</span></div></div>
     </div>
   );
 }
 
 const PALETTE = ['#f7931a', '#627eea', '#26a17b', '#f0b90b', '#9b6bff', '#3ddc97', '#4aa3ff'];
 export function Donut({ parts, total }: { parts: { label: string; value: number }[]; total: number }) {
-  const R = 62, C = 2 * Math.PI * R;
-  let off = 0;
+  const R = 66, C = 2 * Math.PI * R;
+  const shown = parts.filter((p) => p.value > 0);
+  let off = 0, a = 0;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-      <svg viewBox="0 0 160 160" width="170" height="170" role="img" aria-label="Allocation">
-        <circle cx="80" cy="80" r={R} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="12" />
-        {parts.filter((p) => p.value > 0).map((p, i) => {
+    <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', justifyContent: 'center' }}>
+      <svg viewBox="0 0 176 176" width="190" height="190" role="img" aria-label="Allocation">
+        <circle cx="88" cy="88" r={R} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="3" />
+        {shown.map((p, i) => {
           const len = (p.value / total) * C;
-          const el = <circle key={p.label} cx="80" cy="80" r={R} fill="none" stroke={p.label === 'Cash' ? '#3a4340' : PALETTE[i % PALETTE.length]} strokeWidth="12" strokeDasharray={`${Math.max(len - 3, 0)} ${C}`} strokeDashoffset={-off} transform="rotate(-90 80 80)" strokeLinecap="round" />;
+          const el = <circle key={p.label} cx="88" cy="88" r={R} fill="none" stroke={p.label === 'Cash' ? '#46504c' : PALETTE[i % PALETTE.length]} strokeWidth="4" strokeDasharray={`${Math.max(len - 6, 1)} ${C}`} strokeDashoffset={-off - 3} transform="rotate(-90 88 88)" strokeLinecap="round" />;
           off += len; return el;
         })}
-        {(() => { let a = 0; return parts.filter((p) => p.value > 0).map((p, i) => {
+        {shown.map((p, i) => {
           const frac = p.value / total, mid = (a + frac / 2) * 2 * Math.PI - Math.PI / 2; a += frac;
-          if (p.label === 'Cash') return null;
-          const x = 80 + R * Math.cos(mid), y = 80 + R * Math.sin(mid);
-          return <g key={p.label}><circle cx={x} cy={y} r="10" fill={PALETTE[i % PALETTE.length]} stroke="#0f1213" strokeWidth="2" /><text x={x} y={y + 3.5} fontSize="9" fontWeight="700" fill="#fff" textAnchor="middle">{p.label.slice(0, 1)}</text></g>;
-        }); })()}
-        <text x="80" y="74" textAnchor="middle" fontSize="10" fill="#8a9390">Total balance</text>
-        <text x="80" y="94" textAnchor="middle" fontSize="15" fontWeight="600" fill="#f1f4f2">{usd(total)}</text>
+          const x = 88 + R * Math.cos(mid), y = 88 + R * Math.sin(mid), cash = p.label === 'Cash';
+          return <g key={p.label}><circle cx={x} cy={y} r="13" fill={cash ? '#2b3330' : PALETTE[i % PALETTE.length]} stroke="#0f1213" strokeWidth="3" /><text x={x} y={y + 4} fontSize="11" fontWeight="700" fill="#fff" textAnchor="middle">{cash ? '$' : p.label.slice(0, 1)}</text></g>;
+        })}
+        <text x="88" y="82" textAnchor="middle" fontSize="10" fill="#8a9390">Total Balance</text>
+        <text x="88" y="102" textAnchor="middle" fontSize="16" fontWeight="700" fill="#f1f4f2">{usd(total)}</text>
       </svg>
       <div className="legend" style={{ flexDirection: 'column', gap: 6 }}>
-        {parts.map((p, i) => <span key={p.label}><i style={{ background: p.label === 'Cash' ? '#3a4340' : PALETTE[i % PALETTE.length] }} />{p.label} · {((p.value / total) * 100).toFixed(1)}%</span>)}
+        {parts.map((p, i) => <span key={p.label}><i style={{ background: p.label === 'Cash' ? '#46504c' : PALETTE[i % PALETTE.length] }} />{p.label} · {((p.value / total) * 100).toFixed(1)}%</span>)}
       </div>
     </div>
   );

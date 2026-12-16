@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { activityByDay, overview, recentDecisions } from '@/lib/dash';
 import { GUARDRAILS } from '@/lib/guardrails';
 import { ActivityCard, AreaChart, Panel, Promo, RangeBar, Shell, Stat, usd, pct, when } from '@/lib/ui';
+import { BalanceToggle } from '@/lib/BalanceToggle';
 import { START_CAPITAL } from '@/lib/families';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ export default async function Home() {
           </div>
           <Panel title="Total assets">
             <div style={{ fontWeight: 600, marginBottom: 8 }}>Portfolio Analytics</div>
-            <div className="row spread"><div className="row"><span className="big">{usd(eq)}</span><span className={`chip ghost ${eq >= START_CAPITAL ? '' : 'red'}`}>{pct(eq / START_CAPITAL - 1)}</span><span className="chip ghost">{usd(eq - START_CAPITAL)}</span></div><span className="pillbtn">Since 14 Dec ▾</span></div>
+            <BalanceToggle right={<span className="pillbtn">Since 14 Dec ▾</span>}><span className="big">{usd(eq)}</span><span className={`chip ghost ${eq >= START_CAPITAL ? '' : 'red'}`}>{pct(eq / START_CAPITAL - 1)}</span><span className="chip ghost">{usd(eq - START_CAPITAL)}</span></BalanceToggle>
             <AreaChart points={o.snaps} base={START_CAPITAL} label="Latest value" />
             <RangeBar labels={['14 Dec', '15 Dec', '16 Dec', '17 Dec', '18 Dec']} />
           </Panel>
