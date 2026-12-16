@@ -1,0 +1,41 @@
+# Keeps the desk running. GitHub's own 5-minute schedule can start late or not at all on a new repository,
+# so this job runs the engine tick itself every 5 minutes for almost six hours, then starts its own successor.
+# It ticks only on US trading days during market hours (the engine also checks the market clock itself).
+# To stop everything: add a file named .github/STOP to the branch (or disable this workflow).
+name: engine-loop
+on:
+  workflow_dispatch: {}
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: engine-loop
+  cancel-in-progress: false
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - name: Tick every 5 minutes
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          end=$(( $(date +%s) + 350*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            dow=$(date -u +%u); hr=$(date -u +%H)
+            if [ "$dow" -le 5 ] && [ "$hr" -ge 13 ] && [ "$hr" -le 21 ]; then
+              curl --silent --show-error --max-time 150 -H "Authorization: Bearer ${CRON_SECRET}" "${APP_URL%/}/api/cron/tick" | cut -c1-300 || true
+              echo
+            fi
+            sleep 300
+          done
+      - name: Start the next loop unless stopped
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh api "repos/$REPO/contents/.github/STOP" >/dev/null 2>&1; then echo "STOP file present: not restarting"; exit 0; fi
+          gh workflow run engine-loop.yml --repo "$REPO" --ref "${{ github.ref_name }}"
