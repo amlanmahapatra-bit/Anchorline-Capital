@@ -8,7 +8,7 @@ export const GUARDRAILS: Guardrail[] = [
     key: 'karthik', href: '/karthik', name: 'Investment head', audience: 'Karthik',
     purpose: 'The full picture: every trade, why it was made, and what it costs to run.',
     sees: ['Every trade with its written reason and news links', 'Daily running cost (AI + hosting)', 'Skipped ideas, quiet-day explanations', 'All emails received and rule changes', 'News sources and how far each is trusted'],
-    never: ['Cannot change rules here: rules change only by email from squad_1@pg27.mesaschool.co', 'No live account: paper money only'],
+    never: ['Cannot change rules here: rules change only by email from squad_1@pg27.mesaschool.co', 'Read-only: no orders can be placed from this dashboard'],
   },
   {
     key: 'families', href: '/families', name: 'All 14 families', audience: 'Points of contact',

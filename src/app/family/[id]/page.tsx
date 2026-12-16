@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import { overview } from '@/lib/dash';
-import { AreaChart, Bars, Guardrails, Panel, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
+import { activityByDay, overview } from '@/lib/dash';
+import { ActivityCard, AreaChart, Bars, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
 import { FAMILIES, START_CAPITAL } from '@/lib/families';
 
 export const dynamic = 'force-dynamic';
@@ -9,33 +9,43 @@ export default async function Family({ params }: { params: Promise<{ id: string 
   const { id } = await params;
   const fam = FAMILIES.find((f) => f.id === Number(id));
   if (!fam) notFound();
-  const o = await overview();
+  const [o, activity] = await Promise.all([overview(), activityByDay()]);
   const eq = o.latest?.equity ?? START_CAPITAL;
   const start = START_CAPITAL * fam.share, value = eq * fam.share;
   const series = o.snaps.map((s) => ({ ts: s.ts, equity: s.equity * fam.share }));
   const bars = o.closed.slice(0, 5).reverse().map((t) => ({ label: t.symbol as string, value: (t.pnl ?? 0) * fam.share }));
   return (
     <Shell active="family">
-      <h1>{fam.name}: your share</h1>
-      <p className="sub">{(fam.share * 100).toFixed(2)}% of a simulated $100,000 pilot. Paper money only. Every figure is your family’s proportional share.</p>
-      <div className="grid g3">
-        <Stat k="Your share is worth" v={usd(value)} />
-        <Stat k="Started with" v={usd(start)} />
-        <Stat k="Gain / loss" v={usd(value - start)} chip={pct(value / start - 1)} chipTone={value >= start ? 'up' : 'down'} />
-      </div>
-      <div className="grid split" style={{ marginTop: 14 }}>
-        <Panel title="Value over time"><AreaChart points={series} base={start} label="Your share" /></Panel>
-        <Guardrails view="family" />
-      </div>
-      <div className="grid g2" style={{ marginTop: 14 }}>
-        <Panel title="Gain / loss per completed trade (your share)"><Bars items={bars} /></Panel>
-        <div className="card tbl"><div className="eyebrow" style={{ padding: '10px 12px 0' }}>What the portfolio holds now</div><table>
-          <thead><tr><th>Stock</th><th>Why we own it</th><th className="num">Your amount</th><th>Sell by</th></tr></thead>
-          <tbody>
-            {o.open.length === 0 && <tr><td colSpan={4} className="empty">Fully in cash right now.</td></tr>}
-            {o.open.map((t) => <tr key={t.id}><td><b>{t.symbol}</b></td><td>{t.thesis}</td><td className="num">{usd((t.entry_notional ?? 0) * fam.share)}</td><td>{t.deadline_date ?? 'to be set'}</td></tr>)}
-          </tbody>
-        </table></div>
+      <h1 className="sr">{fam.name}</h1>
+      <div className="dash">
+        <div className="dl">
+          <div className="grid g3">
+            <Stat k="Your share is worth" v={usd(value)} />
+            <Stat k="Started with" v={usd(start)} />
+            <Stat k="Gain / loss" v={usd(value - start)} chip={pct(value / start - 1)} chipTone={value >= start ? 'up' : 'down'} />
+          </div>
+          <Panel title={`${fam.name} · ${(fam.share * 100).toFixed(2)}% of the portfolio`}>
+            <div style={{ fontWeight: 600, marginBottom: 8 }}>Your share over time</div>
+            <div className="row spread"><div className="row"><span className="big">{usd(value)}</span><span className={`chip ghost ${value >= start ? '' : 'red'}`}>{pct(value / start - 1)}</span></div><span className="pillbtn">Since 14 Dec ▾</span></div>
+            <AreaChart points={series} base={start} label="Your share" />
+            <RangeBar labels={['14 Dec', '15 Dec', '16 Dec', '17 Dec', '18 Dec']} />
+          </Panel>
+          <div className="grid g2">
+            <Panel title="Gain / loss per completed trade (your share)"><Bars items={bars} /></Panel>
+            <div className="card tbl"><div className="eyebrow" style={{ padding: '10px 12px 0' }}>What the portfolio holds now</div><table>
+              <thead><tr><th>Stock</th><th>Why we own it</th><th className="num">Your amount</th><th>Sell by</th></tr></thead>
+              <tbody>
+                {o.open.length === 0 && <tr><td colSpan={4} className="empty">Fully in cash right now.</td></tr>}
+                {o.open.map((t) => <tr key={t.id}><td><b>{t.symbol}</b></td><td>{t.thesis}</td><td className="num">{usd((t.entry_notional ?? 0) * fam.share)}</td><td>{t.deadline_date ?? 'to be set'}</td></tr>)}
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+        <div className="dr">
+          <Promo title="Your family's share" text="Every figure here is your family's proportional share of the portfolio." cta="All families" href="/families" />
+          <ActivityCard title="Trades per day" data={activity} pnl={o.realised * fam.share} />
+          <Guardrails view="family" />
+        </div>
       </div>
       <h2>Completed trades</h2>
       <div className="card tbl"><table>
