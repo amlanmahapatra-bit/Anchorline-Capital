@@ -16,7 +16,8 @@ GitHub Actions / Vercel Cron ──every 5 min──▶ /api/cron/tick  (Bearer 
    4 ≥ 7:00 pm IST on a trading day, once ─▶ email the pre-market report (also on quiet days)
 ```
 
-State lives in Postgres; the dashboard (`/karthik`, `/family/[1-14]`, `/anand`) reads the same tables.
+State lives in Postgres. The dark dashboard (styled after the "Nexus Capital" reference) has four read-only views, each with a guardrails panel (`src/lib/guardrails.ts`):
+`/karthik` (full picture), `/families` (all 14 families), `/family/[1-14]` (one family's share), `/anand` (owner summary). The home page shows a preview picture of each (`public/previews`, sample data).
 
 ## Brief → where it is enforced
 
