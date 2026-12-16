@@ -1,20 +1,23 @@
 import { notFound } from 'next/navigation';
 import { activityByDay, overview } from '@/lib/dash';
-import { getDow } from '@/lib/market';
-import { DowCard, AreaChart, Bars, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
+import { getMarkets } from '@/lib/market';
+import { Markets, RangeMenu, AreaChart, Bars, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
+import { parseRange, windowed } from '@/lib/range';
 import { BalanceToggle } from '@/lib/BalanceToggle';
 import { FAMILIES, START_CAPITAL } from '@/lib/families';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Family({ params }: { params: Promise<{ id: string }> }) {
+export default async function Family({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ range?: string }> }) {
   const { id } = await params;
   const fam = FAMILIES.find((f) => f.id === Number(id));
   if (!fam) notFound();
   const [o, activity] = await Promise.all([overview(), activityByDay()]);
+  const rg = parseRange((await searchParams).range);
   const eq = o.latest?.equity ?? START_CAPITAL;
   const start = START_CAPITAL * fam.share, value = eq * fam.share;
-  const series = o.snaps.map((s) => ({ ts: s.ts, equity: s.equity * fam.share }));
+  const w = windowed(o.snaps.map((s) => ({ ts: s.ts, equity: s.equity * fam.share })), rg, start);
+  const series = w.pts, wb = w.base;
   const bars = o.closed.slice(0, 5).reverse().map((t) => ({ label: t.symbol as string, value: (t.pnl ?? 0) * fam.share }));
   return (
     <Shell active="family">
@@ -28,8 +31,8 @@ export default async function Family({ params }: { params: Promise<{ id: string 
           </div>
           <Panel title={`${fam.name} · ${(fam.share * 100).toFixed(2)}% of the portfolio`}>
             <div style={{ fontWeight: 600, marginBottom: 8 }}>Your share over time</div>
-            <BalanceToggle right={<span className="pillbtn">Since 14 Dec ▾</span>}><span className="big">{usd(value)}</span><span className={`chip ghost ${value >= start ? '' : 'red'}`}>{pct(value / start - 1)}</span></BalanceToggle>
-            <AreaChart points={series} base={start} label="Your share" />
+            <BalanceToggle right={<RangeMenu current={rg} path={`/family/${fam.id}`}/>}><span className="big">{usd(value)}</span><span className={`chip ghost ${value >= wb ? '' : 'red'}`}>{pct(value / wb - 1)}</span><span className="chip ghost">{usd(value - wb)}</span></BalanceToggle>
+            <AreaChart points={series} base={wb} label="Your share" />
             <RangeBar labels={['14 Dec', '15 Dec', '16 Dec', '17 Dec', '18 Dec']} />
           </Panel>
           <div className="grid g2">
@@ -45,7 +48,6 @@ export default async function Family({ params }: { params: Promise<{ id: string 
         </div>
         <div className="dr">
           <Promo title="Your family's share" text="Every figure here is your family's proportional share of the portfolio." cta="All families" href="/families" />
-          <DowCard dow={await getDow()} pnl={o.realised * fam.share} />
           <Guardrails view="family" />
         </div>
       </div>
@@ -57,6 +59,7 @@ export default async function Family({ params }: { params: Promise<{ id: string 
           {o.closed.map((t) => <tr key={t.id}><td><b>{t.symbol}</b></td><td>{when(t.exit_at)}</td><td className={`num ${cls(t.return_pct)}`}>{pct(t.return_pct)}</td><td className={`num ${cls(t.pnl)}`}>{usd((t.pnl ?? 0) * fam.share)}</td></tr>)}
         </tbody>
       </table></div>
+      <Markets data={await getMarkets()} />
     </Shell>
   );
 }

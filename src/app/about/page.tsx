@@ -61,7 +61,7 @@ export default function About() {
 
         <div className="card sec" id="instructions"><h2>Standing instructions</h2>
           <p>Karthik can change the desk’s conditions by email. Only his address is trusted. The change is checked against strict limits, applied from then on, confirmed by reply and logged. Emails from anyone else are recorded and shown on the dashboard, but never acted on.</p>
-          <div className="linkrow"><Link href="/karthik#emails" className="chip ghost">See the mailbox</Link><Link href="/karthik#rules" className="chip ghost">Rules in force</Link></div>
+          <div className="linkrow"><Link href="/karthik/log#emails" className="chip ghost">See the mailbox</Link><Link href="/karthik/log#rules" className="chip ghost">Rules in force</Link></div>
         </div>
 
         <div className="card sec" id="governance"><h2>Governance</h2>
@@ -71,7 +71,7 @@ export default function About() {
             <li>Each audience sees only what it needs: the guardrails are shown on every view.</li>
             <li>The cost of running the desk is measured per call and shown per day.</li>
           </ul>
-          <div className="linkrow"><Link href="/karthik#costs" className="chip ghost">Daily running cost</Link><Link href="/karthik#decisions" className="chip ghost">Decision log</Link><Link href="/karthik#reports" className="chip ghost">Daily reports</Link></div>
+          <div className="linkrow"><Link href="/karthik/log#costs" className="chip ghost">Daily running cost</Link><Link href="/karthik/log#decisions" className="chip ghost">Decision log</Link><Link href="/karthik/log#reports" className="chip ghost">Daily reports</Link></div>
         </div>
 
         <div className="card sec" id="views"><h2>Dashboards</h2>

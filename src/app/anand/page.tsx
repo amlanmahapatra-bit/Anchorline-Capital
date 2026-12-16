@@ -1,13 +1,16 @@
 import { activityByDay, overview } from '@/lib/dash';
-import { getDow } from '@/lib/market';
-import { DowCard, AreaChart, Donut, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls } from '@/lib/ui';
+import { getMarkets } from '@/lib/market';
+import { Markets, RangeMenu, AreaChart, Donut, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls } from '@/lib/ui';
+import { parseRange, windowed } from '@/lib/range';
 import { BalanceToggle } from '@/lib/BalanceToggle';
 import { START_CAPITAL } from '@/lib/families';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Anand() {
+export default async function Anand({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const [o, activity] = await Promise.all([overview(), activityByDay()]);
+  const rg = parseRange((await searchParams).range);
+  const w = windowed(o.snaps, rg, START_CAPITAL), wb = w.base;
   const eq = o.latest?.equity ?? START_CAPITAL, cash = o.latest?.cash ?? START_CAPITAL;
   const best = [...o.closed].sort((a, b) => (b.return_pct ?? 0) - (a.return_pct ?? 0))[0];
   const worst = [...o.closed].sort((a, b) => (a.return_pct ?? 0) - (b.return_pct ?? 0))[0];
@@ -24,8 +27,8 @@ export default async function Anand() {
           </div>
           <Panel title="Total assets">
             <div style={{ fontWeight: 600, marginBottom: 8 }}>How the portfolio is doing</div>
-            <BalanceToggle right={<span className="pillbtn">Since 14 Dec ▾</span>}><span className="big">{usd(eq)}</span><span className={`chip ghost ${eq >= START_CAPITAL ? '' : 'red'}`}>{pct(eq / START_CAPITAL - 1)}</span><span className="chip ghost">{usd(eq - START_CAPITAL)}</span></BalanceToggle>
-            <AreaChart points={o.snaps} base={START_CAPITAL} label="Latest value" />
+            <BalanceToggle right={<RangeMenu current={rg} path="/anand"/>}><span className="big">{usd(eq)}</span><span className={`chip ghost ${eq >= wb ? '' : 'red'}`}>{pct(eq / wb - 1)}</span><span className="chip ghost">{usd(eq - wb)}</span></BalanceToggle>
+            <AreaChart points={w.pts} base={wb} label="Latest value" />
             <RangeBar labels={['14 Dec', '15 Dec', '16 Dec', '17 Dec', '18 Dec']} />
           </Panel>
           <div className="grid g2">
@@ -35,10 +38,10 @@ export default async function Anand() {
         </div>
         <div className="dr">
           <Promo title="Your portfolio at a glance" text="A short, plain answer to how the portfolio is doing overall." cta="See analytics" href="/karthik" />
-          <DowCard dow={await getDow()} pnl={o.realised} />
           <Guardrails view="anand" />
         </div>
       </div>
+      <Markets data={await getMarkets()} />
     </Shell>
   );
 }

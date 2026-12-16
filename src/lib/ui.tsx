@@ -1,5 +1,6 @@
 import { AutoRefresh } from './AutoRefresh';
-import type { Dow } from './market';
+import { RANGES, type RangeKey } from './range';
+import type { Dow, Markets as MarketsData } from './market';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { guardrail, type ViewKey } from './guardrails';
@@ -41,15 +42,15 @@ const SECTIONS: { label?: string; items: Item[] }[] = [
     { key: 'family', href: '/family/1', label: 'My Family', icon: 'home' },
   ] },
   { label: 'Trading', items: [
-    { key: 'trades', href: '/karthik#trades', label: 'Trade Log', icon: 'list' },
+    { key: 'trades', href: '/karthik/log#trades', label: 'Trade Log', icon: 'list' },
     { key: 'risk', href: '/about#risk', label: 'Risk Controls', icon: 'shield', children: [
       { href: '/about#risk', label: 'Position limits' }, { href: '/about#exits', label: 'Exit rules' }, { href: '/about#instructions', label: 'Standing instructions' },
     ] },
-    { key: 'sources', href: '/karthik#sources', label: 'News Sources', icon: 'news', children: [
-      { href: '/karthik#sources', label: 'Regulator filings' }, { href: '/karthik#sources', label: 'Company newswires' }, { href: '/karthik#sources', label: 'Source trust scores' },
+    { key: 'sources', href: '/karthik/log#sources', label: 'News Sources', icon: 'news', children: [
+      { href: '/karthik/log#sources', label: 'Regulator filings' }, { href: '/karthik/log#sources', label: 'Company newswires' }, { href: '/karthik/log#sources', label: 'Source trust scores' },
     ] },
-    { key: 'reports', href: '/karthik#reports', label: 'Daily Reports', icon: 'file' },
-    { key: 'mailbox', href: '/karthik#emails', label: 'Mailbox', icon: 'mail' },
+    { key: 'reports', href: '/karthik/log#reports', label: 'Daily Reports', icon: 'file' },
+    { key: 'mailbox', href: '/karthik/log#emails', label: 'Mailbox', icon: 'mail' },
   ] },
   { label: 'Company', items: [
     { key: 'about', href: '/about', label: 'About Anchorline', icon: 'info' },
@@ -85,7 +86,7 @@ export function Shell({ active, heartbeat, children }: { active: string; heartbe
         <div className="sidecard">
           <b>Never miss a trade</b>
           <span>Get the daily pre-market report in your inbox every evening.</span>
-          <Link href="/karthik#reports" className="btn sm">View reports</Link>
+          <Link href="/karthik/log#reports" className="btn sm">View reports</Link>
           <Coins className="sidecoins" />
         </div>
       </aside>
@@ -96,7 +97,7 @@ export function Shell({ active, heartbeat, children }: { active: string; heartbe
             <input name="q" placeholder="Search trades, news, decisions" aria-label="Search" autoComplete="off" />
           </form>
           <div className="row">
-            <Link href="/karthik#emails" className="bell" aria-label="Emails and alerts"><I n="bell" /></Link>
+            <Link href="/karthik/log#emails" className="bell" aria-label="Emails and alerts"><I n="bell" /></Link>
             <details className="who">
               <summary className="user">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -277,41 +278,73 @@ export function ActivityCard({ data, title, pnl }: { data: { label: string; buys
   );
 }
 
-/** Live Dow Jones card (replaces the trades-per-day card in the same slot). */
-export function DowCard({ dow, pnl }: { dow: Dow | null; pnl: number }) {
-  const W = 300, H = 190, L = 6, R = 50, T = 12, B = 22;
-  const head = (
-    <div className="row spread"><b>Dow Jones <span className="muted" style={{ fontWeight: 400 }}>· DJI</span></b>
-      <span className="lg g livepill"><i />{dow?.open ? 'Live' : 'Last close'}</span></div>
+/** Period dropdown (Day … 5 Years). Plain links, so it works without JavaScript. */
+export function RangeMenu({ current, path }: { current: RangeKey; path: string }) {
+  const cur = RANGES.find((r) => r.key === current)?.label ?? 'Since 14 Dec';
+  return (
+    <details className="rangemenu">
+      <summary className="pillbtn">{cur} <span className="chev">▾</span></summary>
+      <div className="menu rm">
+        <Link href={path} className={`mi${current === 'all' ? ' on' : ''}`}><span><b>Since 14 Dec</b></span></Link>
+        {RANGES.map((r) => <Link key={r.key} href={`${path}?range=${r.key}`} className={`mi${current === r.key ? ' on' : ''}`}><span><b>{r.label}</b></span></Link>)}
+      </div>
+    </details>
   );
-  if (!dow) return <div className="card">{head}<p className="muted" style={{ margin: '24px 0' }}>Live index unavailable right now. Retrying automatically.</p><div className="foot2"><div className="row spread"><span>Realised P&amp;L</span><b className={cls(pnl)}>{usd(pnl)}</b></div></div><AutoRefresh every={30} /></div>;
-  const vs = dow.pts.map((p) => p.v), lo = Math.min(...vs, dow.prevClose), hi = Math.max(...vs, dow.prevClose), pad = (hi - lo) * 0.12 || 1;
-  const t0 = dow.pts[0].t, t1 = dow.pts[dow.pts.length - 1].t;
+}
+
+function IndexCard({ name, tag, d }: { name: string; tag: string; d: Dow | null }) {
+  const head = (live: string) => <div className="row spread"><b>{name} <span className="muted" style={{ fontWeight: 400 }}>· {tag}</span></b><span className="livepill lg g"><i />{live}</span></div>;
+  if (!d) return <div className="card">{head('Unavailable')}<p className="muted" style={{ margin: '24px 0' }}>Live data unavailable right now. Retrying automatically.</p></div>;
+  const W = 300, H = 120, L = 4, R = 4, T = 8, B = 8;
+  const vs = d.pts.map((p) => p.v), lo = Math.min(...vs, d.prevClose), hi = Math.max(...vs, d.prevClose), pad = (hi - lo) * 0.12 || 1;
+  const t0 = d.pts[0].t, t1 = d.pts[d.pts.length - 1].t;
   const X = (t: number) => L + ((t - t0) / Math.max(1, t1 - t0)) * (W - L - R), Y = (v: number) => T + (1 - (v - (lo - pad)) / (hi - lo + 2 * pad)) * (H - T - B);
-  const step = Math.max(1, Math.floor(dow.pts.length / 60)), pts = dow.pts.filter((_, i) => i % step === 0 || i === dow.pts.length - 1).map((p) => [X(p.t), Y(p.v)] as [number, number]);
-  const line = smooth(pts), up = dow.change >= 0, col = up ? '#3ddc97' : '#ef5a5f';
-  const ly = Y(dow.price);
+  const step = Math.max(1, Math.floor(d.pts.length / 50)), pts = d.pts.filter((_, i) => i % step === 0 || i === d.pts.length - 1).map((p) => [X(p.t), Y(p.v)] as [number, number]);
+  const line = smooth(pts), up = d.change >= 0, col = up ? '#3ddc97' : '#ef5a5f', gid = `ix${tag}`;
   const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const time = (t: number) => new Date(t * 1000).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
   return (
     <div className="card">
-      {head}
-      <div className="dowbig"><span>{fmt(dow.price)}</span><span className={`delta ${up ? '' : 'dn'}`}><i>{up ? '↗' : '↘'}</i>{up ? '+' : ''}{fmt(dow.change)} ({up ? '+' : ''}{dow.pct.toFixed(2)}%)</span></div>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Dow Jones intraday">
-        <defs><linearGradient id="dowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".28" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
-        <line x1={L} x2={W - R} y1={Y(dow.prevClose)} y2={Y(dow.prevClose)} stroke="rgba(255,255,255,.25)" strokeDasharray="3 4" />
-        <path d={`${line} L${pts[pts.length - 1][0].toFixed(1)},${H - B} L${pts[0][0].toFixed(1)},${H - B} Z`} fill="url(#dowg)" />
+      {head(d.open ? 'Live' : 'Last close')}
+      <div className="dowbig"><span>{fmt(d.price)}</span><span className={`delta ${up ? '' : 'dn'}`}><i>{up ? '↗' : '↘'}</i>{up ? '+' : ''}{d.pct.toFixed(2)}%</span></div>
+      <div className="muted" style={{ fontSize: 12.5 }}>{up ? '+' : ''}{fmt(d.change)} today</div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${name} intraday`}>
+        <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".28" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
+        <line x1={L} x2={W - R} y1={Y(d.prevClose)} y2={Y(d.prevClose)} stroke="rgba(255,255,255,.22)" strokeDasharray="3 4" />
+        <path d={`${line} L${pts[pts.length - 1][0].toFixed(1)},${H - B} L${pts[0][0].toFixed(1)},${H - B} Z`} fill={`url(#${gid})`} />
         <path d={line} fill="none" stroke={col} strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx={X(t1)} cy={ly} r="4" fill="#0f1213" stroke={col} strokeWidth="2" />
-        <text x={W - R + 6} y={Y(hi) + 3} fontSize="10" fill="#8a9390">{Math.round(hi).toLocaleString('en-US')}</text>
-        <text x={W - R + 6} y={Y(lo) + 3} fontSize="10" fill="#8a9390">{Math.round(lo).toLocaleString('en-US')}</text>
-        <text x={W - R + 6} y={Y(dow.prevClose) + 3} fontSize="10" fill="#8a9390">prev</text>
-        <text x={L} y={H - 6} fontSize="10" fill="#8a9390">{time(t0)} IST</text>
-        <text x={W - R} y={H - 6} fontSize="10" fill="#8a9390" textAnchor="end">{time(t1)} IST</text>
+        <circle cx={X(t1)} cy={Y(d.price)} r="3.5" fill="#0f1213" stroke={col} strokeWidth="2" />
       </svg>
-      <div className="foot2"><div className="row spread"><span>Day range</span><b>{fmt(dow.low)} – {fmt(dow.high)}</b></div><div className="row spread muted"><span>Prev close {fmt(dow.prevClose)}</span><span>Realised P&amp;L <span className={cls(pnl)}>{usd(pnl)}</span></span></div></div>
-      <AutoRefresh every={60} />
+      <div className="row spread muted" style={{ fontSize: 12 }}><span>L {fmt(d.low)}</span><span>H {fmt(d.high)}</span></div>
     </div>
+  );
+}
+
+function ago(ts: number) {
+  const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+  return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
+}
+
+/** Live markets: three index charts and a horizontally scrolling row of six headlines (four visible at a time). */
+export function Markets({ data }: { data: MarketsData }) {
+  return (
+    <section className="markets">
+      <h2 className="sec" style={{ marginTop: 26 }}>Live markets</h2>
+      <div className="grid g3">{data.indexes.map((i) => <IndexCard key={i.sym} name={i.name} tag={i.tag} d={i.d} />)}</div>
+      <div className="row spread" style={{ margin: '22px 0 10px' }}><h2 style={{ margin: 0 }}>Live market news</h2><span className="muted" style={{ fontSize: 12.5 }}>Scroll sideways for more →</span></div>
+      <div className="newsrow">
+        {data.news.length === 0 && <div className="card muted" style={{ flex: 1 }}>Headlines unavailable right now. Retrying automatically.</div>}
+        {data.news.map((n) => (
+          <a key={n.link} href={n.link} target="_blank" rel="noreferrer" className="card ncard">
+            <div className="nimg">{n.img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={n.img} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span>{n.src.slice(0, 1).toUpperCase()}</span>}</div>
+            <div className="row spread muted" style={{ fontSize: 12 }}><span>{n.src}</span><span>{n.ts ? ago(n.ts) : ''}</span></div>
+            <b className="nt">{n.title}</b>
+            <p className="nd">{n.desc}</p>
+            <span className="chip ghost" style={{ alignSelf: 'flex-start' }}>Read ↗</span>
+          </a>
+        ))}
+      </div>
+      <AutoRefresh every={60} />
+    </section>
   );
 }
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { activityByDay, overview } from '@/lib/dash';
-import { getDow } from '@/lib/market';
-import { DowCard, Guardrails, Promo, Shell, Stat, usd, pct, cls } from '@/lib/ui';
+import { getMarkets } from '@/lib/market';
+import { Markets, Guardrails, Promo, Shell, Stat, usd, pct, cls } from '@/lib/ui';
 import { FAMILIES, START_CAPITAL } from '@/lib/families';
 
 export const dynamic = 'force-dynamic';
@@ -30,10 +30,10 @@ export default async function Families() {
         </div>
         <div className="dr">
           <Promo title="Find your family" text="One row per family. Open yours to see its share of the portfolio." cta="Open Family 01" href="/family/1" />
-          <DowCard dow={await getDow()} pnl={o.realised} />
           <Guardrails view="families" />
         </div>
       </div>
+      <Markets data={await getMarkets()} />
     </Shell>
   );
 }
