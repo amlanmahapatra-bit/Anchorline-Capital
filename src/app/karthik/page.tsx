@@ -1,5 +1,6 @@
 import { activityByDay, overview, costsByDay, recentDecisions, recentEmails, settingsLog, reportsSent, sourceTable } from '@/lib/dash';
-import { ActivityCard, AreaChart, Bars, Donut, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
+import { getDow } from '@/lib/market';
+import { DowCard, AreaChart, Bars, Donut, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
 import { BalanceToggle } from '@/lib/BalanceToggle';
 import { START_CAPITAL } from '@/lib/families';
 
@@ -40,7 +41,7 @@ export default async function Karthik() {
         </div>
         <div className="dr">
           <Promo title="Every trade, explained" text="Each position carries its news source, thesis and exit date." cta="View trade log" href="#trades" />
-          <ActivityCard title="Trades per day" data={activity} pnl={o.realised} />
+          <DowCard dow={await getDow()} pnl={o.realised} />
           <Guardrails view="karthik" />
           <Panel title="Running cost per day (AI + hosting)"><Bars items={costBars} fmt={(n) => '$' + n.toFixed(3)} /></Panel>
         </div>

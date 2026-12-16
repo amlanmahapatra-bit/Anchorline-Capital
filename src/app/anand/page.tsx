@@ -1,5 +1,6 @@
 import { activityByDay, overview } from '@/lib/dash';
-import { ActivityCard, AreaChart, Donut, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls } from '@/lib/ui';
+import { getDow } from '@/lib/market';
+import { DowCard, AreaChart, Donut, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls } from '@/lib/ui';
 import { BalanceToggle } from '@/lib/BalanceToggle';
 import { START_CAPITAL } from '@/lib/families';
 
@@ -34,7 +35,7 @@ export default async function Anand() {
         </div>
         <div className="dr">
           <Promo title="Your portfolio at a glance" text="A short, plain answer to how the portfolio is doing overall." cta="See analytics" href="/karthik" />
-          <ActivityCard title="Trades per day" data={activity} pnl={o.realised} />
+          <DowCard dow={await getDow()} pnl={o.realised} />
           <Guardrails view="anand" />
         </div>
       </div>

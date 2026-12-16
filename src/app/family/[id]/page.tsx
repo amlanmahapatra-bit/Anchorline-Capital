@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { activityByDay, overview } from '@/lib/dash';
-import { ActivityCard, AreaChart, Bars, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
+import { getDow } from '@/lib/market';
+import { DowCard, AreaChart, Bars, Guardrails, Panel, Promo, RangeBar, Shell, Stat, usd, pct, cls, when } from '@/lib/ui';
 import { BalanceToggle } from '@/lib/BalanceToggle';
 import { FAMILIES, START_CAPITAL } from '@/lib/families';
 
@@ -44,7 +45,7 @@ export default async function Family({ params }: { params: Promise<{ id: string 
         </div>
         <div className="dr">
           <Promo title="Your family's share" text="Every figure here is your family's proportional share of the portfolio." cta="All families" href="/families" />
-          <ActivityCard title="Trades per day" data={activity} pnl={o.realised * fam.share} />
+          <DowCard dow={await getDow()} pnl={o.realised * fam.share} />
           <Guardrails view="family" />
         </div>
       </div>

@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { activityByDay, overview, recentDecisions } from '@/lib/dash';
 import { GUARDRAILS } from '@/lib/guardrails';
-import { ActivityCard, AreaChart, Panel, Promo, RangeBar, Shell, Stat, usd, pct, when } from '@/lib/ui';
+import { getDow } from '@/lib/market';
+import { DowCard, AreaChart, Panel, Promo, RangeBar, Shell, Stat, usd, pct, when } from '@/lib/ui';
 import { BalanceToggle } from '@/lib/BalanceToggle';
 import { START_CAPITAL } from '@/lib/families';
 
@@ -30,7 +31,7 @@ export default async function Home() {
         </div>
         <div className="dr">
           <Promo title="Switch to Algorithmic Trading" text="News-driven decisions, explained one trade at a time." cta="View trade log" href="/karthik#trades" />
-          <ActivityCard title="Trades per day" data={activity} pnl={o.realised} />
+          <DowCard dow={await getDow()} pnl={o.realised} />
         </div>
       </div>
 

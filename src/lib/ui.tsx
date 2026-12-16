@@ -1,3 +1,5 @@
+import { AutoRefresh } from './AutoRefresh';
+import type { Dow } from './market';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { guardrail, type ViewKey } from './guardrails';
@@ -271,6 +273,44 @@ export function ActivityCard({ data, title, pnl }: { data: { label: string; buys
         {data.map((d, i) => <text key={i} x={X(i)} y={H - 6} fontSize="10" fill="#8a9390" textAnchor="middle">{d.label}</text>)}
       </svg>
       <div className="foot2"><div className="row spread"><span>Realised P&amp;L</span><b className={cls(pnl)}>{usd(pnl)}</b></div><div className="row spread muted"><span>{total} buys this week</span><span>{data[0]?.label} – {data[data.length - 1]?.label}</span></div></div>
+    </div>
+  );
+}
+
+/** Live Dow Jones card (replaces the trades-per-day card in the same slot). */
+export function DowCard({ dow, pnl }: { dow: Dow | null; pnl: number }) {
+  const W = 300, H = 190, L = 6, R = 50, T = 12, B = 22;
+  const head = (
+    <div className="row spread"><b>Dow Jones <span className="muted" style={{ fontWeight: 400 }}>· DJI</span></b>
+      <span className="lg g livepill"><i />{dow?.open ? 'Live' : 'Last close'}</span></div>
+  );
+  if (!dow) return <div className="card">{head}<p className="muted" style={{ margin: '24px 0' }}>Live index unavailable right now. Retrying automatically.</p><div className="foot2"><div className="row spread"><span>Realised P&amp;L</span><b className={cls(pnl)}>{usd(pnl)}</b></div></div><AutoRefresh every={30} /></div>;
+  const vs = dow.pts.map((p) => p.v), lo = Math.min(...vs, dow.prevClose), hi = Math.max(...vs, dow.prevClose), pad = (hi - lo) * 0.12 || 1;
+  const t0 = dow.pts[0].t, t1 = dow.pts[dow.pts.length - 1].t;
+  const X = (t: number) => L + ((t - t0) / Math.max(1, t1 - t0)) * (W - L - R), Y = (v: number) => T + (1 - (v - (lo - pad)) / (hi - lo + 2 * pad)) * (H - T - B);
+  const step = Math.max(1, Math.floor(dow.pts.length / 60)), pts = dow.pts.filter((_, i) => i % step === 0 || i === dow.pts.length - 1).map((p) => [X(p.t), Y(p.v)] as [number, number]);
+  const line = smooth(pts), up = dow.change >= 0, col = up ? '#3ddc97' : '#ef5a5f';
+  const ly = Y(dow.price);
+  const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const time = (t: number) => new Date(t * 1000).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  return (
+    <div className="card">
+      {head}
+      <div className="dowbig"><span>{fmt(dow.price)}</span><span className={`delta ${up ? '' : 'dn'}`}><i>{up ? '↗' : '↘'}</i>{up ? '+' : ''}{fmt(dow.change)} ({up ? '+' : ''}{dow.pct.toFixed(2)}%)</span></div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Dow Jones intraday">
+        <defs><linearGradient id="dowg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity=".28" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient></defs>
+        <line x1={L} x2={W - R} y1={Y(dow.prevClose)} y2={Y(dow.prevClose)} stroke="rgba(255,255,255,.25)" strokeDasharray="3 4" />
+        <path d={`${line} L${pts[pts.length - 1][0].toFixed(1)},${H - B} L${pts[0][0].toFixed(1)},${H - B} Z`} fill="url(#dowg)" />
+        <path d={line} fill="none" stroke={col} strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx={X(t1)} cy={ly} r="4" fill="#0f1213" stroke={col} strokeWidth="2" />
+        <text x={W - R + 6} y={Y(hi) + 3} fontSize="10" fill="#8a9390">{Math.round(hi).toLocaleString('en-US')}</text>
+        <text x={W - R + 6} y={Y(lo) + 3} fontSize="10" fill="#8a9390">{Math.round(lo).toLocaleString('en-US')}</text>
+        <text x={W - R + 6} y={Y(dow.prevClose) + 3} fontSize="10" fill="#8a9390">prev</text>
+        <text x={L} y={H - 6} fontSize="10" fill="#8a9390">{time(t0)} IST</text>
+        <text x={W - R} y={H - 6} fontSize="10" fill="#8a9390" textAnchor="end">{time(t1)} IST</text>
+      </svg>
+      <div className="foot2"><div className="row spread"><span>Day range</span><b>{fmt(dow.low)} – {fmt(dow.high)}</b></div><div className="row spread muted"><span>Prev close {fmt(dow.prevClose)}</span><span>Realised P&amp;L <span className={cls(pnl)}>{usd(pnl)}</span></span></div></div>
+      <AutoRefresh every={60} />
     </div>
   );
 }

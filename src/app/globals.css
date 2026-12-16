@@ -119,3 +119,6 @@ body{font-feature-settings:"cv11","ss01";letter-spacing:-.005em}
 .mi{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;color:var(--ink);text-decoration:none}
 .mi:hover{background:rgba(255,255,255,.06)}.mi img{border-radius:50%;flex:none}
 .mi b{display:block;font-size:13.5px}.mi small{color:var(--mute);font-size:12px}
+.dowbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 4px}.dowbig>span:first-child{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.livepill{background:rgba(61,220,151,.1);padding:3px 10px;border-radius:999px;font-size:12px}
+.delta.dn{color:var(--red)}.delta.dn i{background:var(--red)}
