@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { tick } from '@/lib/engine';
 import { ensureSchema } from '@/lib/db';
 import { seedSources } from '@/lib/sources';
+import { askJSON, provider, MODEL } from '@/lib/llm';
+import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -21,6 +23,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ job:
       await ensureSchema();
       await seedSources();
       return NextResponse.json({ ok: true, job });
+    }
+    if (job === 'llmcheck') {
+      // One tiny call so you can confirm the AI key and model work right after deploying.
+      const r = await askJSON('llmcheck', 'You reply with JSON only.', 'Reply with {"ok":true,"word":"ready"}', z.object({ ok: z.boolean() }), 50);
+      return NextResponse.json({ ok: r.ok, job, provider: provider(), model: MODEL() });
     }
     if (job === 'tick') return NextResponse.json({ ok: true, job, ...(await tick()) });
     return NextResponse.json({ error: 'unknown job' }, { status: 404 });

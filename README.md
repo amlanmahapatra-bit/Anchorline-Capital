@@ -64,6 +64,6 @@ npm run dev
 - Only long positions (buy, later sell). Bad news is ignored rather than shorted.
 - Scheduling accuracy depends on GitHub Actions (can lag a few minutes under load).
 - Learning needs many trades to mean anything; with ~20 trades the trust scores are indicative, not statistical.
-- The model reads headlines and summaries, not full articles, to keep costs near zero (about $0.0005 per scan).
+- The model reads headlines and summaries, not full articles, to keep costs near zero (about $0.0025 per scan on a Google Flash model).
 
 *Learning exercise. Nothing here is investment advice.*
