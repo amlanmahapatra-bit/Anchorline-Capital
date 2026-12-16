@@ -42,20 +42,20 @@ const SECTIONS: { label?: string; items: Item[] }[] = [
     { key: 'family', href: '/family/1', label: 'My Family', icon: 'home' },
   ] },
   { label: 'Trading', items: [
-    { key: 'trades', href: '/karthik/log#trades', label: 'Trade Log', icon: 'list' },
-    { key: 'risk', href: '/about#risk', label: 'Risk Controls', icon: 'shield', children: [
-      { href: '/about#risk', label: 'Position limits' }, { href: '/about#exits', label: 'Exit rules' }, { href: '/about#instructions', label: 'Standing instructions' },
+    { key: 'trades', href: '/trades', label: 'Trade Log', icon: 'list' },
+    { key: 'risk', href: '/risk', label: 'Risk Controls', icon: 'shield', children: [
+      { href: '/risk/limits', label: 'Position limits' }, { href: '/risk/exits', label: 'Exit rules' }, { href: '/risk/instructions', label: 'Standing instructions' },
     ] },
-    { key: 'sources', href: '/karthik/log#sources', label: 'News Sources', icon: 'news', children: [
-      { href: '/karthik/log#sources', label: 'Regulator filings' }, { href: '/karthik/log#sources', label: 'Company newswires' }, { href: '/karthik/log#sources', label: 'Source trust scores' },
+    { key: 'sources', href: '/sources', label: 'News Sources', icon: 'news', children: [
+      { href: '/sources/regulators', label: 'Regulator filings' }, { href: '/sources/newswires', label: 'Company newswires' }, { href: '/sources/trust', label: 'Source trust scores' },
     ] },
-    { key: 'reports', href: '/karthik/log#reports', label: 'Daily Reports', icon: 'file' },
-    { key: 'mailbox', href: '/karthik/log#emails', label: 'Mailbox', icon: 'mail' },
+    { key: 'reports', href: '/reports', label: 'Daily Reports', icon: 'file' },
+    { key: 'mailbox', href: '/mailbox', label: 'Mailbox', icon: 'mail' },
   ] },
   { label: 'Company', items: [
     { key: 'about', href: '/about', label: 'About Anchorline', icon: 'info' },
-    { key: 'how', href: '/about#how', label: 'How It Works', icon: 'flow' },
-    { key: 'governance', href: '/about#governance', label: 'Governance', icon: 'gov' },
+    { key: 'how', href: '/how-it-works', label: 'How It Works', icon: 'flow' },
+    { key: 'governance', href: '/governance', label: 'Governance', icon: 'gov' },
   ] },
 ];
 
@@ -86,7 +86,7 @@ export function Shell({ active, heartbeat, children }: { active: string; heartbe
         <div className="sidecard">
           <b>Never miss a trade</b>
           <span>Get the daily pre-market report in your inbox every evening.</span>
-          <Link href="/karthik/log#reports" className="btn sm">View reports</Link>
+          <Link href="/reports" className="btn sm">View reports</Link>
           <Coins className="sidecoins" />
         </div>
       </aside>
@@ -97,7 +97,7 @@ export function Shell({ active, heartbeat, children }: { active: string; heartbe
             <input name="q" placeholder="Search trades, news, decisions" aria-label="Search" autoComplete="off" />
           </form>
           <div className="row">
-            <Link href="/karthik/log#emails" className="bell" aria-label="Emails and alerts"><I n="bell" /></Link>
+            <Link href="/mailbox" className="bell" aria-label="Emails and alerts"><I n="bell" /></Link>
             <details className="who">
               <summary className="user">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

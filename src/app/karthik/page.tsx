@@ -43,7 +43,7 @@ export default async function Karthik({ searchParams }: { searchParams: Promise<
           </div>
         </div>
         <div className="dr">
-          <Promo title="Every trade, explained" text="Each position carries its news source, thesis and exit date." cta="View trade log" href="/karthik/log#trades" />
+          <Promo title="Every trade, explained" text="Each position carries its news source, thesis and exit date." cta="View trade log" href="/trades" />
           <Guardrails view="karthik" />
           <Panel title="Running cost per day (AI + hosting)"><Bars items={costBars} fmt={(n) => '$' + n.toFixed(3)} /></Panel>
         </div>

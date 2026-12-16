@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </Panel>
         </div>
         <div className="dr">
-          <Promo title="Switch to Algorithmic Trading" text="News-driven decisions, explained one trade at a time." cta="View trade log" href="/karthik/log#trades" />
+          <Promo title="Switch to Algorithmic Trading" text="News-driven decisions, explained one trade at a time." cta="View trade log" href="/trades" />
         </div>
       </div>
 
